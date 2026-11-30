@@ -1,8 +1,8 @@
-import { bindImagePicker, imagePicker } from './image-picker.js?v=2.2.0';
-import { createFormsEditor, FORM_DRAFT_KEY } from './forms-admin.js?v=2.2.0';
-import { imageControl, previewTarget, previewImage, previewMarkdown, renderEmbedPreview } from './preview.js?v=2.2.0';
-import {blankEmbed,restoreDraft,templates,fromTemplate,escapeHTML as esc,safeURL,markdown,webhookURL,payload,validate as validateCore,importPayload} from './core.js?v=2.2.0';
-import {isAttachment,localFile,initializeUploads,uploadErrors,prepareRequest,attachmentURLs,uploadStudioMedia} from './uploads.js?v=2.2.0';
+import { bindImagePicker, imagePicker } from './image-picker.js?v=2.3.0';
+import { createFormsEditor, FORM_DRAFT_KEY } from './forms-admin.js?v=2.3.0';
+import { imageControl, previewAddButton, previewMediaZone, previewTarget, previewImage, previewMarkdown, renderEmbedPreview } from './preview.js?v=2.3.0';
+import {blankEmbed,restoreDraft,templates,fromTemplate,escapeHTML as esc,safeURL,markdown,webhookURL,payload,validate as validateCore,importPayload} from './core.js?v=2.3.0';
+import {isAttachment,localFile,initializeUploads,uploadErrors,prepareRequest,attachmentURLs,uploadStudioMedia} from './uploads.js?v=2.3.0';
 function validate(m){const check=validateCore(m);check.errors.push(...uploadErrors(m));return check;}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const paths={edit:'M16 3l5 5-12 12H4v-5z M14 5l5 5',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',link:'M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-2 2 M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l2-2',folder:'M3 7V4h6l3 3h9v13H3z',plus:'M12 5v14 M5 12h14',shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6',help:'M9 9a3 3 0 116 0c0 2-3 2-3 5 M12 18h.01 M22 12a10 10 0 11-20 0 10 10 0 0120 0', 'arrow-up-right':'M6 18L18 6 M6 6h12v12','arrow-right':'M4 12h16 M14 6l6 6-6 6',layers:'M12 3L2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5', 'check-circle':'M9 12l2 2 5-5 M22 12a10 10 0 11-5-8',code:'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',send:'M22 2L9 15 M22 2l-7 20-6-7-7-6z',bookmark:'M5 3h14v19l-7-5-7 5z',sparkles:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',user:'M16 7a4 4 0 11-8 0 4 4 0 018 0 M4 21v-2a8 8 0 0116 0v2',layout:'M3 3h18v18H3z M3 9h18 M9 9v12',copy:'M9 9h12v12H9z M15 9V3H3v12h6',trash:'M3 6h18 M8 6V3h8v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7',lock:'M6 10h12v11H6z M8 10V6a4 4 0 018 0v4',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7 M15 12a3 3 0 11-6 0 3 3 0 016 0',users:'M16 21v-2a6 6 0 00-12 0v2 M14 7a4 4 0 11-8 0 4 4 0 018 0 M18 4a4 4 0 010 7 M22 21v-2a6 6 0 00-4-5','plus-circle':'M12 8v8 M8 12h8 M22 12a10 10 0 11-20 0 10 10 0 0120 0',smile:'M8 14s1 3 4 3 4-3 4-3 M8 8h.01 M16 8h.01 M22 12a10 10 0 11-20 0 10 10 0 0120 0',monitor:'M2 3h20v14H2z M12 17v4 M7 21h10',smartphone:'M6 2h12v20H6z M11 18h2',bulb:'M9 18h6 M9 21h6 M8 15a7 7 0 118 0l-1 3H9z',image:'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M16 7h.01',list:'M9 5h12 M9 12h12 M9 19h12 M3 5h.01 M3 12h.01 M3 19h.01',clock:'M12 6v6l4 2 M22 12a10 10 0 11-20 0 10 10 0 0120 0',x:'M6 6l12 12 M6 18L18 6',download:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',up:'M6 14l6-6 6 6',down:'M6 10l6 6 6-6'};
@@ -21,16 +21,20 @@ await initializeUploads([message, ...drafts.map(d => d.message), ...(savedForm?.
 function toast(text){clearTimeout(toastTimer);$('#toast-region').innerHTML=`<div class="toast">${esc(text)}</div>`;toastTimer=setTimeout(()=>$('#toast-region').innerHTML='',4200);}
 function persist(){const ok=write(KEYS.current,{format:1,message});$('#save-status').innerHTML=icon(ok?'check-circle':'help')+(ok?'Salvo neste navegador':'Armazenamento indisponível');}
 function renderPreview() {
+  closePreviewMenu();
   const name = previewTarget('nome do remetente', '#message-username', esc(message.username || 'Nome do webhook'), { className: 'preview-sender' });
   const avatar = previewTarget('avatar do remetente', imageControl('avatar', message.avatar_url),
     previewImage(message.avatar_url, 'bot-avatar', 'Avatar') || '<div class="bot-avatar">' + icon('user') + '</div>', { className: 'preview-avatar' });
-  const content = message.content ? previewTarget('mensagem fora do embed', '#message-content', previewMarkdown(message.content), { className: 'discord-content' }) : '';
+  const avatarOptions = previewMediaZone('avatar', 'Avatar', { className: 'preview-inline-zone', hint: 'Opções do avatar do remetente' });
+  const content = message.content ? previewTarget('mensagem fora do embed', '#message-content', previewMarkdown(message.content), { className: 'discord-content' })
+    : '<div class="preview-message-add">' + previewAddButton('Adicionar texto da mensagem', { target: '#message-content' }) + '</div>';
   const buttons = (message.buttons || []).map((button, index) => previewTarget('texto do botão ' + (index + 1),
     '[data-button-index="' + index + '"][data-button-key="label"]', esc(button.label || 'Botão de link') + icon('arrow-up-right'), { className: 'discord-link-button' }));
   $('#message-preview').innerHTML = '<div class="discord-message">' + avatar + '<div class="discord-message-main">' +
-    '<div class="bot-heading">' + name + '<span class="bot-badge">APP</span><span class="bot-time">Agora</span></div>' +
+    '<div class="bot-heading">' + name + '<span class="bot-badge">APP</span><span class="bot-time">Agora</span>' + avatarOptions + '</div>' +
     content + message.embeds.map(renderEmbedPreview).join('') +
-    (buttons.length ? '<div class="discord-link-buttons">' + buttons.join('') + '</div>' : '') + '</div></div>';
+    (buttons.length ? '<div class="discord-link-buttons">' + buttons.join('') + '</div>' : '') +
+    (message.embeds.length < 10 ? previewAddButton('Adicionar outro embed', { 'new-embed': 'true' }) : '') + '</div></div>';
 const {errors,total}=validate(message);$('#validation-card').classList.toggle('invalid',!!errors.length);$('#validation-card').innerHTML=`${icon(errors.length?'help':'check-circle')}<div>${errors.length?esc(errors[0]):'Tudo certo com sua mensagem'}<small>${errors.length?`${errors.length} ajuste(s) antes de enviar.`:'Dentro dos limites do Discord.'}</small></div><span class="count-meter">${total.toLocaleString('pt-BR')} / 6.000</span>`;
 $$('[data-count]').forEach(el=>{const key=el.dataset.count;const val=key==='content'?message.content:message.embeds[active][key];el.textContent=`${val.length} / ${key==='content'?2000:key==='title'?256:4096}`;});
 $('#message-preview').querySelectorAll('img').forEach(el=>el.addEventListener('error',()=>{el.hidden=true;},{once:true}));}
@@ -170,7 +174,7 @@ async function sendMessage() {
 function help(){openModal('Do editor para sua comunidade',`<div class="help-content"><ol><li><strong>Escolha um modelo</strong> ou comece uma mensagem em branco.</li><li><strong>Edite o embed.</strong> Personalize título, descrição, cor, autor, campos, imagens e rodapé.</li><li><strong>Crie um webhook no Discord.</strong> Nas configurações de um canal, abra Integrações → Webhooks. Você precisa ter permissão para gerenciar webhooks.</li><li><strong>Salve o destino</strong> na aba Webhooks, ou cole a URL apenas na hora de enviar.</li><li><strong>Confira e envie.</strong> O botão “Enviar agora” publica no canal ligado ao webhook.</li></ol><h3>Formatação rápida</h3><p><code>**negrito**</code> · <code>*itálico*</code> · <code>__sublinhado__</code> · <code>~~tachado~~</code> · <code>[texto](https://exemplo.com)</code></p><h3>O que fica salvo?</h3><p>O conteúdo em edição é salvo automaticamente. Rascunhos e webhooks ficam neste navegador. Não há conta, sincronização ou cópia em servidor. Exporte o JSON para levar mensagens para outro dispositivo.</p><h3>Sobre a prévia</h3><p>A aparência e o Markdown são aproximados. A renderização final depende do Discord, do tema e da largura da tela. Faça upload de PNG, JPG, GIF ou WebP para o avatar do remetente, o ícone do autor, a imagem principal, a miniatura e o ícone do rodapé. Os arquivos ficam neste navegador e só são enviados ao Discord ao publicar. A alternativa por URL precisa ser pública e acessa o servidor da imagem para montar a prévia.</p><h3>Limites</h3><p>Até 10 embeds por mensagem, 25 campos por embed e 6.000 caracteres no conjunto dos textos dos embeds. A mensagem externa aceita até 2.000 caracteres.</p></div><div class="modal-actions"><button class="button primary" data-action="close">Entendi</button></div>`);}
 document.addEventListener('input',event=>{const el=event.target;if(el.dataset.message){message[el.dataset.message]=el.value;update();}if(el.dataset.embed){const keys=el.dataset.embed.split('.');if(keys.length===2)message.embeds[active][keys[0]][keys[1]]=el.value;else message.embeds[active][keys[0]]=el.value;update();}if(el.dataset.field!==undefined){message.embeds[active].fields[Number(el.dataset.field)][el.dataset.key]=el.type==='checkbox'?el.checked:el.value;update();}});
 document.addEventListener('change',event=>{if(event.target.id==='timestamp-toggle'){message.embeds[active].timestamp=event.target.checked?new Date().toISOString():'';redraw();}if(event.target.id==='timestamp-value'){const d=new Date(event.target.value);message.embeds[active].timestamp=isNaN(d)?'':d.toISOString();update();}});
-document.addEventListener('click',event=>{const b=event.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,e=message.embeds[active];if(d.view){showView(d.view);close();}if(d.template!==undefined)chooseTemplate(+d.template);if(d.embedIndex!==undefined){active=+d.embedIndex;renderForm();}if(d.color){e.color=d.color;redraw();}if(d.mobile){$('#editor-grid').classList.toggle('show-preview',d.mobile==='preview');$$('[data-mobile]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b);});}if(d.previewSize){$('#preview-frame').classList.toggle('mobile',d.previewSize==='mobile');$$('[data-preview-size]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b);});}if(d.reveal){const el=document.getElementById(d.reveal);el.type=el.type==='password'?'text':'password';}if(d.fieldDelete!==undefined){e.fields.splice(+d.fieldDelete,1);redraw();}if(d.fieldUp!==undefined||d.fieldDown!==undefined){const i=+(d.fieldUp??d.fieldDown),j=i+(d.fieldUp!==undefined?-1:1);[e.fields[i],e.fields[j]]=[e.fields[j],e.fields[i]];redraw();}if(d.format){const ta=$('#embed-description'),start=ta.selectionStart,end=ta.selectionEnd,selection=ta.value.slice(start,end)||'texto',replacement=d.format==='link'?`[${selection}](https://exemplo.com)`:`${d.format}${selection}${d.format}`;if(ta.value.length-(end-start)+replacement.length>4096){toast('A descrição atingiu o limite de caracteres.');return;}ta.setRangeText(replacement,start,end,'select');e.description=ta.value;ta.focus();update();}if(d.editHook)hookModal(d.editHook);if(d.removeHook){const next=hooks.filter(h=>h.id!==d.removeHook);if(write(KEYS.hooks,next)){hooks=next;renderHooks();toast('Webhook removido deste navegador.');}else toast('Não foi possível remover do armazenamento.');}if(d.removeDraft){const next=drafts.filter(x=>x.id!==d.removeDraft);if(write(KEYS.drafts,next)){drafts=next;renderDrafts();toast('Rascunho removido.');}else toast('Não foi possível remover do armazenamento.');}if(d.loadDraft){const draft=drafts.find(x=>x.id===d.loadDraft);if(draft)confirmReplace(()=>{try{message=restoreDraft(draft.message);active=0;renderForm();update();showView('editor');}catch{message=fromTemplate(0);renderForm();toast('Não foi possível abrir este rascunho.');}});}switch(d.action){case 'close':close();break;case 'help':help();break;case 'json':jsonModal();break;case 'send':sendModal();break;case 'new-hook':hookModal();break;case 'save-draft':saveDraft();break;case 'new-message':chooseTemplate(5);break;case 'add-embed':if(message.embeds.length<10){message.embeds.push(blankEmbed());active=message.embeds.length-1;renderForm();update();}else toast('Você já tem 10 embeds nesta mensagem.');break;case 'duplicate-embed':if(message.embeds.length<10){message.embeds.splice(active+1,0,structuredClone(e));active++;renderForm();update();}else toast('Você já tem 10 embeds nesta mensagem.');break;case 'remove-embed':confirmReplace(()=>{if(message.embeds.length>1){message.embeds.splice(active,1);active=Math.max(0,active-1);}else message.embeds[0]=blankEmbed();renderForm();update();});break;case 'add-field':if(e.fields.length<25){e.fields.push({name:'',value:'',inline:false});redraw();const details=$$('#embed-form details')[1];details.open=true;details.querySelector('.field-card:last-child input')?.focus();}break;}});
+document.addEventListener('click',event=>{const b=event.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,e=message.embeds[active];if(d.view){showView(d.view);close();}if(d.template!==undefined)chooseTemplate(+d.template);if(d.embedIndex!==undefined){active=+d.embedIndex;renderForm();}if(d.color){e.color=d.color;redraw();}if(d.mobile){$('#editor-grid').classList.toggle('show-preview',d.mobile==='preview');$$('[data-mobile]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b);});}if(d.previewSize){$('#preview-frame').classList.toggle('mobile',d.previewSize==='mobile');$$('[data-preview-size]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b);});}if(d.reveal){const el=document.getElementById(d.reveal);el.type=el.type==='password'?'text':'password';}if(d.fieldDelete!==undefined){e.fields.splice(+d.fieldDelete,1);redraw();}if(d.fieldUp!==undefined||d.fieldDown!==undefined){const i=+(d.fieldUp??d.fieldDown),j=i+(d.fieldUp!==undefined?-1:1);[e.fields[i],e.fields[j]]=[e.fields[j],e.fields[i]];redraw();}if(d.format){const ta=$('#embed-description'),start=ta.selectionStart,end=ta.selectionEnd,selection=ta.value.slice(start,end)||'texto',replacement=d.format==='link'?`[${selection}](https://exemplo.com)`:`${d.format}${selection}${d.format}`;if(ta.value.length-(end-start)+replacement.length>4096){toast('A descrição atingiu o limite de caracteres.');return;}ta.setRangeText(replacement,start,end,'select');e.description=ta.value;ta.focus();update();}if(d.editHook)hookModal(d.editHook);if(d.removeHook){const next=hooks.filter(h=>h.id!==d.removeHook);if(write(KEYS.hooks,next)){hooks=next;renderHooks();toast('Webhook removido deste navegador.');}else toast('Não foi possível remover do armazenamento.');}if(d.removeDraft){const next=drafts.filter(x=>x.id!==d.removeDraft);if(write(KEYS.drafts,next)){drafts=next;renderDrafts();toast('Rascunho removido.');}else toast('Não foi possível remover do armazenamento.');}if(d.loadDraft){const draft=drafts.find(x=>x.id===d.loadDraft);if(draft)confirmReplace(()=>{try{message=restoreDraft(draft.message);active=0;renderForm();update();showView('editor');}catch{message=fromTemplate(0);renderForm();toast('Não foi possível abrir este rascunho.');}});}switch(d.action){case 'close':close();break;case 'help':help();break;case 'json':jsonModal();break;case 'send':sendModal();break;case 'new-hook':hookModal();break;case 'save-draft':saveDraft();break;case 'new-message':chooseTemplate(5);break;case 'add-embed':addEmbed();break;case 'duplicate-embed':if(message.embeds.length<10){message.embeds.splice(active+1,0,structuredClone(e));active++;renderForm();update();}else toast('Você já tem 10 embeds nesta mensagem.');break;case 'remove-embed':confirmReplace(()=>{if(message.embeds.length>1){message.embeds.splice(active,1);active=Math.max(0,active-1);}else message.embeds[0]=blankEmbed();renderForm();update();});break;case 'add-field':addField(active,e.fields.length,false);break;}});
 $('#modal').addEventListener('cancel',event=>{if(sending)event.preventDefault();});
 $('#quick-templates').innerHTML=templates.slice(6,10).map((t,i)=>`<button class="quick-template" data-template="${i+6}">${icon(t.icon)}${esc(t.name)}</button>`).join('');
 
@@ -203,29 +207,124 @@ bindImagePicker($('#view-editor'), {
   },
   notify: toast,
 });
-function openPreviewEditor(target) {
-  const index = target.dataset.previewEmbed;
-  if (index !== undefined && Number(index) !== active) {
-    active = Number(index);
+function openPreviewEditor(selector, index) {
+  if (index !== undefined && index !== active) {
+    active = index;
     renderForm();
   }
   if ($('#editor-grid').classList.contains('show-preview')) $('[data-mobile="edit"]').click();
-  const control = $(target.dataset.previewTarget);
+  const control = $('#view-editor').querySelector(selector);
   if (!control) return;
   const details = control.closest('details');
   if (details) details.open = true;
   control.focus({ preventScroll: true });
   control.scrollIntoView({ block: 'nearest' });
+  return control;
 }
-$('#message-preview').addEventListener('click', event => {
-  const target = event.target.closest('[data-preview-target]');
-  if (target) openPreviewEditor(target);
+
+function addField(index, position, inline) {
+  const embed = message.embeds[index];
+  if (embed.fields.length >= 25) return;
+  active = index;
+  embed.fields.splice(position, 0, { name: '', value: '', inline });
+  redraw();
+  openPreviewEditor('[data-field="' + position + '"][data-key="name"]', index);
+}
+
+function addEmbed() {
+  if (message.embeds.length >= 10) {
+    toast('Você já tem 10 embeds nesta mensagem.');
+    return false;
+  }
+  message.embeds.push(blankEmbed());
+  active = message.embeds.length - 1;
+  renderForm();
+  update();
+  return true;
+}
+
+const preview = $('#message-preview');
+let openZone;
+let zonePinned = false;
+
+function closePreviewMenu({ restoreFocus = false } = {}) {
+  if (!openZone) return;
+  const trigger = openZone.querySelector('[data-preview-menu-toggle]');
+  trigger.setAttribute('aria-expanded', 'false');
+  openZone.querySelector('.preview-option-list').hidden = true;
+  openZone = undefined;
+  zonePinned = false;
+  if (restoreFocus) trigger.focus();
+}
+
+function openPreviewMenu(zone, pin = false) {
+  if (zone !== openZone) closePreviewMenu();
+  openZone = zone;
+  zonePinned = pin;
+  zone.querySelector('[data-preview-menu-toggle]').setAttribute('aria-expanded', 'true');
+  const menu = zone.querySelector('.preview-option-list');
+  menu.hidden = false;
+  menu.style.removeProperty('--preview-menu-shift');
+  const bounds = menu.getBoundingClientRect();
+  const leftRoom = bounds.left - 12;
+  const rightRoom = document.documentElement.clientWidth - 12 - bounds.right;
+  if (leftRoom < 0 || rightRoom < 0) menu.style.setProperty('--preview-menu-shift', (leftRoom < 0 ? -leftRoom : rightRoom) + 'px');
+}
+
+preview.addEventListener('pointerover', event => {
+  if (event.pointerType !== 'mouse' || zonePinned || $('#preview-frame').classList.contains('hide-preview-actions')) return;
+  const zone = event.target.closest('[data-preview-zone]');
+  if (zone && !zone.contains(event.relatedTarget)) openPreviewMenu(zone);
 });
-$('#message-preview').addEventListener('keydown', event => {
-  const target = event.target.closest('[data-preview-target]');
+preview.addEventListener('pointerout', event => {
+  if (event.pointerType !== 'mouse' || zonePinned || !openZone) return;
+  if (openZone.contains(event.target) && !openZone.contains(event.relatedTarget) && !openZone.contains(document.activeElement)) closePreviewMenu();
+});
+preview.addEventListener('focusout', event => {
+  if (openZone?.contains(event.target) && event.relatedTarget && !openZone.contains(event.relatedTarget)) closePreviewMenu();
+});
+
+preview.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-preview-menu-toggle]');
+  if (trigger) {
+    const zone = trigger.closest('[data-preview-zone]');
+    if (openZone === zone && zonePinned) closePreviewMenu();
+    else {
+      openPreviewMenu(zone, true);
+      if (event.detail === 0) zone.querySelector('.preview-zone-option').focus();
+    }
+    return;
+  }
+  const action = event.target.closest('[data-preview-target], [data-preview-field], [data-preview-upload], [data-preview-new-embed]');
+  if (!action) return;
+  const { previewEmbed, previewTarget, previewField, previewPosition, previewUpload, previewNewEmbed } = action.dataset;
+  const index = previewEmbed === undefined ? undefined : Number(previewEmbed);
+  closePreviewMenu();
+  if (previewField) addField(index, Number(previewPosition), previewField === 'inline');
+  else if (previewUpload) openPreviewEditor('[data-image-upload="' + previewUpload + '"]', index)?.click();
+  else if (previewNewEmbed) {
+    if (addEmbed()) openPreviewEditor('[data-embed="title"]', active);
+  } else if (previewTarget) openPreviewEditor(previewTarget, index);
+});
+
+preview.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && openZone) {
+    event.preventDefault();
+    closePreviewMenu({ restoreFocus: true });
+    return;
+  }
+  const target = event.target.closest('[data-preview-target]:not(button)');
   if (!target || !['Enter', ' '].includes(event.key)) return;
   event.preventDefault();
-  openPreviewEditor(target);
+  target.click();
+});
+document.addEventListener('click', event => {
+  if (openZone && !openZone.contains(event.target)) closePreviewMenu();
+});
+$('#toggle-preview-actions').addEventListener('click', event => {
+  closePreviewMenu();
+  const hidden = $('#preview-frame').classList.toggle('hide-preview-actions');
+  event.currentTarget.setAttribute('aria-pressed', String(!hidden));
 });
 // Register every interaction before mounting the editor.
 const formsEditor = createFormsEditor($('#view-forms'), {

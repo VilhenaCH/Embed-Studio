@@ -10,9 +10,9 @@
   <title>Embed Studio — Editor para Discord</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=2.2.0">
-  <script type="module" src="./pwa.js?v=2.2.0"></script>
-  <script type="module" src="./app.js?v=2.2.0"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.3.0">
+  <script type="module" src="./pwa.js?v=2.3.0"></script>
+  <script type="module" src="./app.js?v=2.3.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
@@ -68,7 +68,8 @@
           </div>
           <aside class="preview-column" aria-label="Prévia da mensagem">
             <div class="preview-sticky">
-              <div class="preview-heading"><h2>Prévia do Discord</h2><span class="preview-hint">Clique para editar</span></div>
+              <div class="preview-heading"><h2>Prévia do Discord</h2><button type="button" id="toggle-preview-actions" class="button secondary compact" aria-pressed="true">Mostrar ações</button></div>
+              <p class="preview-instruction">Passe o mouse sobre uma área ou toque no botão com +.</p>
               <div class="preview-frame" id="preview-frame">
                 <div class="discord-toolbar"><span class="channel-hash">#</span><strong id="preview-channel">prévia</strong></div>
                 <div class="discord-body"><div id="message-preview"></div></div>

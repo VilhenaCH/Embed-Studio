@@ -1,5 +1,5 @@
-import { applyPalette, decompressFrame, GIFEncoder, parseGIF, quantize } from './assets/gif-codecs.js?v=2.2.0';
-import { outputSize } from './crop-math.js?v=2.2.0';
+import { applyPalette, decompressFrame, GIFEncoder, parseGIF, quantize } from './assets/gif-codecs.js?v=2.3.0';
+import { outputSize } from './crop-math.js?v=2.3.0';
 
 const MAX_SOURCE_PIXELS = 125_000_000;
 const MAX_OUTPUT_PIXELS = 36_000_000;

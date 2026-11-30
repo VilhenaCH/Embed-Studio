@@ -167,8 +167,9 @@ textarea { resize: vertical; line-height: 1.55; }
 .preview-sticky { position: sticky; top: 15px; }
 .preview-column { min-width: 0; align-self: stretch; }
 .preview-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-.preview-hint { color: var(--amber); font-size: 11px; text-align: right; }
-.preview-frame { background: #170e21; border: 1px solid #50385c; border-radius: var(--radius); overflow: hidden; margin-inline: auto; }
+.preview-instruction { margin: -4px 0 10px; font-size: 11px; }
+#toggle-preview-actions[aria-pressed=true] { color: var(--green); border-color: #00ff415c; }
+.preview-frame { background: #170e21; border: 1px solid #50385c; border-radius: var(--radius); margin-inline: auto; }
 .preview-frame.mobile { max-width: 340px; }
 .discord-toolbar { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 12px 15px; font-size: 13px; }
 .channel-hash { color: var(--amber); }
@@ -188,9 +189,11 @@ textarea { resize: vertical; line-height: 1.55; }
 .embed-footer { margin-top: 11px; color: var(--muted); }
 .embed-time { color: var(--muted); }
 .embed-link { color: #d4a9fb; text-decoration: underline; }
-.embed-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.embed-field { grid-column: 1 / -1; font-size: 11px; }
-.embed-field.inline { grid-column: auto; }
+.embed-fields { display: grid; gap: 8px; margin-top: 12px; }
+.embed-field-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.embed-field-row[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.embed-field-row[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.embed-field { min-width: 0; font-size: 11px; }
 .embed-field-name { font-weight: 700; color: var(--text); }
 .embed-empty { font-size: 11px; color: var(--muted); }
 .embed-thumbnail-target { float: right; margin: 0 0 8px 8px; }
@@ -201,6 +204,66 @@ textarea { resize: vertical; line-height: 1.55; }
 .preview-target { position: relative; cursor: pointer; border-radius: 2px; }
 .preview-target:hover, .preview-target:focus-visible { outline: 1px solid var(--green); outline-offset: 2px; background: #00ff4114; }
 .preview-color { position: absolute; top: 0; left: -4px; bottom: 0; width: 5px; }
+.preview-zone { position: relative; min-width: 0; }
+.preview-zone:has(.preview-zone-trigger[aria-expanded=true]) { z-index: 2; }
+.preview-zone-tools { position: relative; width: max-content; max-width: 100%; }
+.preview-add-button, .preview-zone-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 3px 6px;
+  border: 1px solid #594068;
+  border-radius: 3px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: left;
+}
+.preview-add-button:hover, .preview-zone:hover .preview-zone-trigger, .preview-zone-trigger[aria-expanded=true] {
+  color: var(--green);
+  border-color: #00ff4180;
+  background: #171c1a;
+}
+.preview-plus { display: inline-grid; place-items: center; width: 9px; height: 9px; flex: none; }
+.preview-plus::before, .preview-plus::after { content: ""; grid-area: 1 / 1; width: 9px; height: 1px; background: currentColor; }
+.preview-plus::after { transform: rotate(90deg); }
+.preview-option-list {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 100%;
+  left: 0;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 24px));
+  transform: translateX(var(--preview-menu-shift, 0px));
+  background: #1b1124;
+  border: 1px solid #607354;
+  border-radius: 3px;
+  padding: 4px;
+  box-shadow: 0 8px 16px #050009b0;
+}
+.preview-zone-option { display: block; width: 100%; padding: 7px; font-size: 11px; text-align: left; color: var(--text); border-radius: 2px; }
+.preview-zone-option:hover, .preview-zone-option:focus-visible { background: #00ff4118; color: var(--green); }
+.preview-message-add { margin-bottom: 8px; }
+.preview-editable > .preview-add-button { margin-bottom: 4px; }
+.preview-field-zone { border-bottom: 1px dashed #493653; padding-bottom: 3px; }
+.preview-field-zone > .preview-zone-tools, .preview-thumbnail-zone > .preview-zone-tools { margin-left: auto; }
+.preview-field-zone > .preview-zone-tools .preview-option-list, .preview-thumbnail-zone > .preview-zone-tools .preview-option-list { left: auto; right: 0; }
+.preview-field-zone > .preview-zone-tools { margin-top: 4px; }
+.preview-field-zone .preview-zone-trigger { min-height: 20px; }
+.preview-field-zone:hover { border-color: #00ff4180; }
+.preview-field-empty { margin-top: 9px; }
+.preview-thumbnail-zone { float: right; display: grid; justify-items: end; gap: 3px; margin: 0 0 7px 7px; }
+.preview-inline-zone .preview-zone-trigger { min-height: 21px; font-size: 9px; }
+.preview-image-zone { margin-top: 12px; }
+.preview-image-zone img { margin-bottom: 5px; }
+.preview-image-empty > .preview-zone-tools { width: 100%; }
+.preview-image-empty .preview-zone-trigger { justify-content: center; width: 100%; min-height: 42px; border-style: dashed; }
+.hide-preview-actions :is(.preview-add-button, .preview-message-add, .preview-zone-tools, .preview-empty-part) { display: none; }
+.hide-preview-actions .preview-zone:has(> .preview-zone-tools:only-child) { display: none; }
+.hide-preview-actions .preview-field-zone { border: 0; padding: 0; }
+.hide-preview-actions .preview-image-zone img { margin-bottom: 0; }
 .discord-link-buttons { display: flex; gap: 5px; flex-wrap: wrap; }
 .discord-link-button { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--surface-raised); font-size: 11px; }
 .preview-controls { margin: 11px 0; }
@@ -335,6 +398,8 @@ dialog::backdrop { background: #06010be0; }
   .preview-column, .editor-grid.show-preview .editor-column { display: none; }
   .editor-grid.show-preview .preview-column { display: block; }
   .preview-sticky { position: static; }
+  .preview-add-button, .preview-zone-trigger, .preview-inline-zone .preview-zone-trigger, .preview-field-zone .preview-zone-trigger { min-height: 30px; }
+  .preview-zone-option { min-height: 36px; }
   input:not([type=checkbox]), select, textarea { font-size: 16px; }
 }
 @media (max-width: 360px) {

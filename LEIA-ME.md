@@ -1,4 +1,4 @@
-# Embed Studio 2.2
+# Embed Studio 2.3
 
 Editor de mensagens para Discord com modelos de RPG, prévia clicável, webhooks salvos e formulários compartilháveis com envio de fotos.
 
@@ -27,7 +27,11 @@ O endereço local `127.0.0.1` só acessa o servidor que roda no próprio aparelh
 
 ## Criar a mensagem do Discord
 
-Em **Modelos → RPG**, escolha um dos sete exemplos e adapte títulos, campos, cores e texto. Na **Prévia do Discord**, clique no conteúdo que quer alterar. O editor seleciona o embed e abre o campo correspondente. No celular, abra **Prévia** primeiro. Pelo teclado, use Tab para escolher o trecho e Enter ou Espaço para editar.
+Em **Modelos → RPG**, escolha um dos sete exemplos e adapte títulos, campos, cores e texto. Na **Prévia do Discord**, clique no conteúdo que quer alterar. O editor seleciona o embed e abre o campo correspondente.
+
+Passe o mouse sobre uma linha para ver as ações daquele ponto. **Adicionar coluna** cria um campo lado a lado. **Adicionar texto em linha inteira** insere um campo abaixo da linha. Nas áreas de mídia, escolha **Enviar imagem ou GIF** ou **Colar uma URL**. No celular, abra **Prévia** e toque no botão de adicionar da área desejada. Pelo teclado, use Tab até o botão e Enter ou Espaço para ver as opções.
+
+Desative **Mostrar ações** para ver a composição sem os espaços de edição. Essa opção só afeta a prévia.
 
 O botão **Enviar imagem ou GIF** aparece em todos os campos de mídia. Use-o no **avatar do remetente**, no **ícone do autor**, na **imagem principal**, na **miniatura** ou no **ícone do rodapé**. Todos também aceitam URL. PNG, JPG, GIF e WebP aparecem na prévia. O editor aceita até 10 MB por arquivo e 25 MB de anexos por mensagem, sujeitos aos limites do Discord.
 
@@ -67,4 +71,4 @@ Envio de arquivos e limites de mensagem. [Webhooks do Discord](https://docs.disc
 
 ## Testes
 
-Execute `npm test` para verificar a geometria do recorte, publicação com chave, dados públicos, envio multipart simulado, GIFs e imagens nos embeds, atualização, persistência, despublicação e entrega dos arquivos de instalação. O teste usa um servidor HTTP local e simula o Discord.
+Execute `npm test` para verificar a ordem dos campos na prévia, a geometria do recorte, a publicação com chave, o envio multipart simulado, a persistência e os arquivos de instalação. O teste usa um servidor HTTP local e simula o Discord.

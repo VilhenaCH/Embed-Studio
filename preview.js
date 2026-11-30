@@ -1,6 +1,6 @@
-import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.2.0';
-import { localPreview } from './uploads.js?v=2.2.0';
-import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.2.0';
+import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.3.0';
+import { localPreview } from './uploads.js?v=2.3.0';
+import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.3.0';
 
 export function imageControl(slot, url) {
   return (isAttachment(url) ? '[data-image-upload="' : '[data-image-url="') + slot + '"]';
@@ -22,6 +22,77 @@ export function previewMarkdown(value) {
   return markdown(value).replace(/<a\b[^>]*>(.*?)<\/a>/gs, '<span class="embed-link">$1</span>');
 }
 
+function actionAttributes(data) {
+  return Object.entries(data).map(([key, value]) => ' data-preview-' + key + '="' + esc(value) + '"').join('');
+}
+
+const addIcon = '<span class="preview-plus" aria-hidden="true"></span>';
+
+export function previewAddButton(label, data, index) {
+  return '<button type="button" class="preview-add-button"' + actionAttributes({ ...data, ...(index === undefined ? {} : { embed: index }) }) +
+    '>' + addIcon + '<span>' + esc(label) + '</span></button>';
+}
+
+function previewZone(id, label, actions, { index, className = '', body = '', hint = '' } = {}) {
+  const menu = 'preview-options-' + (index ?? 'message') + '-' + id;
+  return '<div class="preview-zone ' + className + '" data-preview-zone>' + body +
+    '<div class="preview-zone-tools"><button type="button" class="preview-zone-trigger" data-preview-menu-toggle aria-expanded="false" aria-controls="' +
+    menu + '"' + (hint ? ' aria-label="' + esc(hint) + '"' : '') + '>' + addIcon + '<span>' + esc(label) +
+    '</span></button><div id="' + menu + '" class="preview-option-list" role="group" aria-label="' + esc(hint || label) + '" hidden>' +
+    actions.map(({ label, data }) => '<button type="button" class="preview-zone-option"' +
+      actionAttributes({ ...data, ...(index === undefined ? {} : { embed: index }) }) + '>' + esc(label) + '</button>').join('') +
+    '</div></div></div>';
+}
+
+export function previewMediaZone(slot, label, options) {
+  return previewZone(slot, label, [
+    { label: 'Enviar imagem ou GIF', data: { upload: slot } },
+    { label: 'Colar uma URL', data: { target: '[data-image-url="' + slot + '"]' } },
+  ], options);
+}
+
+export function previewFieldRows(fields, columns) {
+  const rows = [];
+  for (const [position, field] of fields.entries()) {
+    const previous = rows.at(-1);
+    if (field.inline && previous?.inline && previous.end - previous.start < columns) {
+      previous.end = position + 1;
+    } else {
+      rows.push({ start: position, end: position + 1, inline: Boolean(field.inline) });
+    }
+  }
+  return rows;
+}
+
+function renderFieldRows(fields, columns, index, renderTarget) {
+  const canAdd = index !== undefined && fields.length < 25;
+  const rows = previewFieldRows(fields, columns);
+  const actions = (position, columnLabel = 'Adicionar coluna') => [
+    { label: columnLabel, data: { field: 'inline', position } },
+    { label: 'Adicionar texto em linha inteira', data: { field: 'block', position } },
+  ];
+  if (!rows.length) return canAdd ? previewZone('fields-empty', 'Adicionar texto', actions(0), {
+    index, className: 'preview-field-empty', hint: 'Adicionar texto ou coluna',
+  }) : '';
+  const rendered = rows.map(({ start, end, inline }) => {
+    const cells = fields.slice(start, end).map((field, offset) => {
+      const position = start + offset;
+      const selector = '[data-field="' + position + '"]';
+      return '<div class="embed-field ' + (field.inline ? 'inline' : '') + '">' +
+        renderTarget('nome do campo ' + (position + 1), selector + '[data-key="name"]', esc(field.name || 'Nome do campo'), 'embed-field-name') +
+        renderTarget('texto do campo ' + (position + 1), selector + '[data-key="value"]', previewMarkdown(field.value || 'Texto do campo'), 'embed-field-value') + '</div>';
+    }).join('');
+    const row = '<div class="embed-field-row" data-columns="' + (end - start) + '">' + cells + '</div>';
+    if (!canAdd) return row;
+    const columnLabel = !inline ? 'Adicionar campo lado a lado'
+      : end - start === columns ? 'Nova linha de colunas' : 'Adicionar coluna';
+    return previewZone('row-' + start, 'Adicionar aqui', actions(end, columnLabel), {
+      index, className: 'preview-field-zone', body: row, hint: 'Opções depois do campo ' + end,
+    });
+  });
+  return '<div class="embed-fields">' + rendered.join('') + '</div>';
+}
+
 export function renderEmbedPreview(embed, index) {
   const editable = index !== undefined;
   const target = (label, selector, content, className = '') => editable
@@ -31,32 +102,44 @@ export function renderEmbedPreview(embed, index) {
   const textTarget = (label, key, content, className) => target(label, control(key), content, className);
   const color = /^#[0-9a-f]{6}$/i.test(embed.color) ? embed.color : '#5865f2';
   const linked = (text, url) => url ? '<span class="embed-link">' + esc(text) + '</span>' : esc(text);
-  const media = (slot, label, className) => {
-    const image = previewImage(embed[slot]?.url, className, label);
-    return image ? target(label, imageControl(slot, embed[slot]?.url), image, className + '-target') : '';
-  };
+  const addText = (label, key) => editable ? previewAddButton(label, { target: control(key) }, index) : '';
+  const thumbnail = previewImage(embed.thumbnail?.url, 'embed-thumbnail', 'Miniatura');
+  const mainImage = previewImage(embed.image?.url, 'embed-image', 'Imagem do embed');
+  const thumbnailBody = thumbnail ? target('miniatura', imageControl('thumbnail', embed.thumbnail.url), thumbnail, '') : '';
+  const mainBody = mainImage ? target('imagem principal', imageControl('image', embed.image.url), mainImage, '') : '';
+  const thumbnailPanel = editable ? previewMediaZone('thumbnail', 'Miniatura', {
+    index, className: 'preview-thumbnail-zone', body: thumbnailBody, hint: 'Opções da miniatura',
+  }) : thumbnail && '<div class="embed-thumbnail-target">' + thumbnailBody + '</div>';
+  const imagePanel = editable ? previewMediaZone('image', mainImage ? 'Trocar imagem ou GIF' : 'Adicionar imagem ou GIF', {
+    index, className: 'preview-image-zone' + (mainImage ? '' : ' preview-image-empty'), body: mainBody,
+  }) : mainImage && '<div class="embed-image-target">' + mainBody + '</div>';
   const authorIcon = previewImage(embed.author?.icon_url, 'embed-icon', 'Ícone do autor');
-  const author = embed.author?.name ? '<div class="embed-author">' +
-    (authorIcon ? target('ícone do autor', imageControl('author', embed.author.icon_url), authorIcon) : '') +
-    textTarget('nome do autor', 'author.name', linked(embed.author.name, embed.author.url)) + '</div>' : '';
-  const title = embed.title ? textTarget('título', 'title', linked(embed.title, embed.url), 'embed-title') : '';
-  const description = embed.description ? textTarget('descrição', 'description', previewMarkdown(embed.description), 'embed-description') : '';
-  const fields = embed.fields?.length ? '<div class="embed-fields">' + embed.fields.map((field, position) => {
-    const selector = '[data-field="' + position + '"]';
-    return '<div class="embed-field ' + (field.inline ? 'inline' : '') + '">' +
-      target('nome do campo ' + (position + 1), selector + '[data-key="name"]', esc(field.name || 'Nome do campo'), 'embed-field-name') +
-      target('texto do campo ' + (position + 1), selector + '[data-key="value"]', previewMarkdown(field.value || 'Texto do campo'), 'embed-field-value') + '</div>';
-  }).join('') + '</div>' : '';
+  const authorImage = authorIcon ? target('ícone do autor', imageControl('author', embed.author.icon_url), authorIcon) : '';
+  const authorOptions = editable ? previewMediaZone('author', 'Ícone', {
+    index, className: 'preview-inline-zone', hint: 'Opções do ícone do autor',
+  }) : '';
+  const authorName = embed.author?.name ? textTarget('nome do autor', 'author.name', linked(embed.author.name, embed.author.url))
+    : addText('Adicionar autor', 'author.name');
+  const author = authorName ? '<div class="embed-author' + (embed.author?.name ? '' : ' preview-empty-part') +
+    '">' + authorImage + authorName + authorOptions + '</div>' : '';
+  const title = embed.title ? textTarget('título', 'title', linked(embed.title, embed.url), 'embed-title') : addText('Adicionar título', 'title');
+  const description = embed.description ? textTarget('descrição', 'description', previewMarkdown(embed.description), 'embed-description')
+    : addText('Adicionar descrição', 'description');
+  const fields = renderFieldRows(embed.fields || [], embed.thumbnail?.url ? 2 : 3, index, target);
   const footerIcon = previewImage(embed.footer?.icon_url, 'embed-icon', 'Ícone do rodapé');
   const time = embed.timestamp && !Number.isNaN(Date.parse(embed.timestamp))
-    ? target('data e hora', '#timestamp-value', esc(new Date(embed.timestamp).toLocaleString('pt-BR')), 'embed-time') : '';
-  const footer = embed.footer?.text || time ? '<div class="embed-footer">' +
-    (footerIcon ? target('ícone do rodapé', imageControl('footer', embed.footer.icon_url), footerIcon) : '') +
-    (embed.footer?.text ? textTarget('rodapé', 'footer.text', esc(embed.footer.text)) : '') + time + '</div>' : '';
-  const empty = !title && !description && !author && !fields && !footer && !embed.image?.url && !embed.thumbnail?.url;
+    ? target('data e hora', '#timestamp-value', esc(new Date(embed.timestamp).toLocaleString('pt-BR')), 'embed-time')
+    : editable ? previewAddButton('Incluir data', { target: '#timestamp-toggle' }, index) : '';
+  const footerImage = footerIcon ? target('ícone do rodapé', imageControl('footer', embed.footer.icon_url), footerIcon) : '';
+  const footerText = embed.footer?.text ? textTarget('rodapé', 'footer.text', esc(embed.footer.text)) : addText('Adicionar rodapé', 'footer.text');
+  const footerOptions = editable ? previewMediaZone('footer', 'Ícone', {
+    index, className: 'preview-inline-zone', hint: 'Opções do ícone do rodapé',
+  }) : '';
+  const footer = footerText || time ? '<div class="embed-footer' + (embed.footer?.text || embed.timestamp ? '' : ' preview-empty-part') +
+    '">' + footerImage + footerText + footerOptions + time + '</div>' : '';
+  const empty = !title && !description && !author && !fields && !footer && !imagePanel && !thumbnailPanel;
   const colorEdit = editable ? target('cor do destaque', 'input[type="color"][data-embed="color"]', '', 'preview-color') : '';
-  return '<article class="discord-embed" style="--embed-color:' + color + '">' + colorEdit +
-    media('thumbnail', 'miniatura', 'embed-thumbnail') + author + title + description +
-    (empty ? textTarget('título', 'title', 'Adicionar título', 'embed-empty') : '') +
-    fields + media('image', 'imagem principal', 'embed-image') + footer + '</article>';
+  return '<article class="discord-embed' + (editable ? ' preview-editable' : '') + '" style="--embed-color:' + color + '">' +
+    colorEdit + thumbnailPanel + author + title + description + fields + imagePanel + footer +
+    (empty ? '<div class="embed-empty">Embed vazio</div>' : '') + '</article>';
 }
