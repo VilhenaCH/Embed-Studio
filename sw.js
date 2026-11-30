@@ -1,15 +1,21 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'embed-studio:' + scope.pathname + ':';
-const cacheName = cachePrefix + '2.1.0';
+const cacheName = cachePrefix + '2.2.0';
 const editorURL = new URL('./index.html', scope).href;
 const offlineURL = new URL('./offline.html', scope).href;
-const assetVersion = '?v=2.1.0';
+const assetVersion = '?v=2.2.0';
 const assets = [
   './styles.css',
   './app.js',
   './core.js',
   './uploads.js',
   './images.js',
+  './image-picker.js',
+  './crop-editor.js',
+  './crop-math.js',
+  './crop-worker.js',
+  './gif-crop.js',
+  './assets/gif-codecs.js',
   './forms-core.js',
   './forms-admin.js',
   './preview.js',

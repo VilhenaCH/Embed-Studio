@@ -1,5 +1,10 @@
-import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.1.0';
-import { localPreview } from './uploads.js?v=2.1.0';
+import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.2.0';
+import { localPreview } from './uploads.js?v=2.2.0';
+import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.2.0';
+
+export function imageControl(slot, url) {
+  return (isAttachment(url) ? '[data-image-upload="' : '[data-image-url="') + slot + '"]';
+}
 
 export function previewTarget(label, selector, content, { index, className = '' } = {}) {
   return '<div class="preview-target ' + className + '" role="button" tabindex="0" title="Editar ' + esc(label) +
@@ -8,7 +13,8 @@ export function previewTarget(label, selector, content, { index, className = '' 
 }
 
 export function previewImage(url, className, alt) {
-  const src = localPreview(url) || safeURL(url);
+  const hosted = isAttachment(url) && STUDIO_FILENAME.test(attachmentName(url)) ? './media/' + attachmentName(url) : '';
+  const src = localPreview(url) || safeURL(url) || hosted;
   return src ? '<img class="' + className + '" src="' + esc(src) + '" alt="' + esc(alt) + '" referrerpolicy="no-referrer">' : '';
 }
 
@@ -27,12 +33,11 @@ export function renderEmbedPreview(embed, index) {
   const linked = (text, url) => url ? '<span class="embed-link">' + esc(text) + '</span>' : esc(text);
   const media = (slot, label, className) => {
     const image = previewImage(embed[slot]?.url, className, label);
-    const selector = safeURL(embed[slot]?.url) ? control(slot + '.url') : '[data-image-upload="' + slot + '"]';
-    return image ? target(label, selector, image, className + '-target') : '';
+    return image ? target(label, imageControl(slot, embed[slot]?.url), image, className + '-target') : '';
   };
   const authorIcon = previewImage(embed.author?.icon_url, 'embed-icon', 'Ícone do autor');
   const author = embed.author?.name ? '<div class="embed-author">' +
-    (authorIcon ? textTarget('ícone do autor', 'author.icon_url', authorIcon) : '') +
+    (authorIcon ? target('ícone do autor', imageControl('author', embed.author.icon_url), authorIcon) : '') +
     textTarget('nome do autor', 'author.name', linked(embed.author.name, embed.author.url)) + '</div>' : '';
   const title = embed.title ? textTarget('título', 'title', linked(embed.title, embed.url), 'embed-title') : '';
   const description = embed.description ? textTarget('descrição', 'description', previewMarkdown(embed.description), 'embed-description') : '';
@@ -46,7 +51,7 @@ export function renderEmbedPreview(embed, index) {
   const time = embed.timestamp && !Number.isNaN(Date.parse(embed.timestamp))
     ? target('data e hora', '#timestamp-value', esc(new Date(embed.timestamp).toLocaleString('pt-BR')), 'embed-time') : '';
   const footer = embed.footer?.text || time ? '<div class="embed-footer">' +
-    (footerIcon ? textTarget('ícone do rodapé', 'footer.icon_url', footerIcon) : '') +
+    (footerIcon ? target('ícone do rodapé', imageControl('footer', embed.footer.icon_url), footerIcon) : '') +
     (embed.footer?.text ? textTarget('rodapé', 'footer.text', esc(embed.footer.text)) : '') + time + '</div>' : '';
   const empty = !title && !description && !author && !fields && !footer && !embed.image?.url && !embed.thumbnail?.url;
   const colorEdit = editable ? target('cor do destaque', 'input[type="color"][data-embed="color"]', '', 'preview-color') : '';

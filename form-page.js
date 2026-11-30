@@ -1,11 +1,13 @@
-import { IMAGE_ACCEPT, imageFormat } from './images.js?v=2.1.0';
-import { MAX_PHOTO, QUESTION_LIMITS } from './forms-core.js?v=2.1.0';
+import { IMAGE_ACCEPT, imageFormat } from './images.js?v=2.2.0';
+import { MAX_PHOTO, QUESTION_LIMITS } from './forms-core.js?v=2.2.0';
+import { openCropEditor } from './crop-editor.js?v=2.2.0';
 
 const endpoint = '/api' + location.pathname;
 const $ = selector => document.querySelector(selector);
 const form = $('#public-form');
 const dialog = $('#public-dialog');
 const status = $('#submission-status');
+const adjusted = new Map();
 let busy = false;
 
 function field(question) {
@@ -24,35 +26,59 @@ function field(question) {
 
   input.type = 'file';
   input.accept = IMAGE_ACCEPT;
+  const group = document.createElement('div');
+  group.className = 'public-question public-image';
+  label.className = '';
   const hint = document.createElement('small');
   hint.textContent = 'PNG, JPG, GIF ou WebP · até 8 MB.';
   const image = document.createElement('img');
   image.className = 'response-photo';
   image.alt = 'Prévia da foto selecionada';
   image.hidden = true;
-  label.append(hint, image);
+  const cropButton = document.createElement('button');
+  cropButton.type = 'button';
+  cropButton.className = 'button secondary compact';
+  cropButton.textContent = 'Ajustar recorte';
+  cropButton.hidden = true;
+  group.append(label, hint, cropButton, image);
   let previewURL = '';
+  function preview(file) {
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = file ? URL.createObjectURL(file) : '';
+    if (previewURL) image.src = previewURL;
+    else image.removeAttribute('src');
+    image.hidden = !file;
+    cropButton.hidden = !file;
+  }
   input.addEventListener('change', async () => {
     const file = input.files[0];
-    if (previewURL) URL.revokeObjectURL(previewURL);
-    image.removeAttribute('src');
-    image.hidden = true;
+    adjusted.delete(question.key);
+    preview(null);
     input.setCustomValidity('');
     if (!file) return;
     try {
       if (!file.size || file.size > MAX_PHOTO) throw Error('Escolha uma imagem de até 8 MB.');
       await imageFormat(file);
       if (input.files[0] !== file) return;
-      previewURL = URL.createObjectURL(file);
-      image.src = previewURL;
-      image.hidden = false;
+      preview(file);
     } catch (error) {
       if (input.files[0] !== file) return;
       input.setCustomValidity(error.message);
       input.reportValidity();
     }
   });
-  return label;
+  cropButton.addEventListener('click', async () => {
+    const file = input.files[0];
+    if (!file) return;
+    const previous = adjusted.get(question.key);
+    const result = await openCropEditor(file, { byteLimit: MAX_PHOTO, crop: previous?.crop, allowRestore: Boolean(previous) });
+    if (!result || input.files[0] !== file) return;
+    if (result.restore) adjusted.delete(question.key);
+    else adjusted.set(question.key, result);
+    preview(adjusted.get(question.key)?.file || file);
+    cropButton.focus();
+  });
+  return group;
 }
 
 $('#open-form').onclick = () => dialog.showModal();
@@ -68,7 +94,9 @@ form.addEventListener('submit', async event => {
   status.className = '';
   status.textContent = 'Enviando respostas…';
   try {
-    const response = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
+    const body = new FormData(form);
+    for (const [key, { file }] of adjusted) body.set(key, file, file.name);
+    const response = await fetch(endpoint, { method: 'POST', body });
     const result = await response.json();
     if (!response.ok || !result.ok) throw Error(result.error || 'Falha no envio.');
     status.textContent = 'Respostas enviadas ao Discord.';

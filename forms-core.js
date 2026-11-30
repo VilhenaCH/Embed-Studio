@@ -1,4 +1,4 @@
-import { restoreDraft, validate, payload } from './core.js?v=2.1.0';
+import { restoreDraft, validate, payload } from './core.js?v=2.2.0';
 
 export const MAX_PHOTO = 8 * 1024 * 1024;
 export const MAX_QUESTIONS = 20;
@@ -71,12 +71,6 @@ export function normalizeForm(raw) {
 
   if (!raw.embed || !Array.isArray(raw.embed.fields) || raw.embed.fields.length > 25) throw Error('Modelo de embed inválido.');
   const embed = restoreDraft({ embeds: [raw.embed] }).embeds[0];
-  for (const slot of Object.keys(IMAGE_SLOTS)) {
-    if (embed[slot].url.startsWith('attachment://')) {
-      if (!slots.has(slot)) throw Error('Para usar uma imagem local neste modelo, configure uma pergunta de foto para a posição ou use uma URL pública.');
-      embed[slot].url = '';
-    }
-  }
   const form = { title, slug, intro, questions, embed };
   const examples = Object.fromEntries(questions.map(question => [question.key, 'Resposta']));
   const photos = Object.fromEntries(questions.filter(question => question.type === 'image')

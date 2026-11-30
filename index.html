@@ -10,9 +10,9 @@
   <title>Embed Studio — Editor para Discord</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=2.1.0">
-  <script type="module" src="./pwa.js?v=2.1.0"></script>
-  <script type="module" src="./app.js?v=2.1.0"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.2.0">
+  <script type="module" src="./pwa.js?v=2.2.0"></script>
+  <script type="module" src="./app.js?v=2.2.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
@@ -51,7 +51,7 @@
           <div class="editor-column">
             <section class="panel identity-panel">
               <div class="panel-title"><span class="section-icon" data-icon="user"></span><h2>Identidade da mensagem</h2><span class="optional-tag">Opcional</span></div>
-              <div class="form-grid"><label>Nome do remetente<input id="message-username" data-message="username" maxlength="80" placeholder="Nome padrão do webhook" autocomplete="off"></label><label>URL do avatar<input id="message-avatar" data-message="avatar_url" type="url" placeholder="https://…" autocomplete="off"></label></div>
+              <div class="form-grid"><label>Nome do remetente<input id="message-username" data-message="username" maxlength="80" placeholder="Nome padrão do webhook" autocomplete="off"></label><div id="avatar-picker"></div></div>
               <label class="content-label">Mensagem fora do embed <span class="counter" data-count="content">0 / 2000</span><textarea id="message-content" data-message="content" rows="2" maxlength="2000" placeholder="Um recado para acompanhar o embed…"></textarea></label>
             </section>
             <div class="embed-bar"><div id="embed-tabs" class="embed-tabs" role="tablist" aria-label="Embeds da mensagem"></div><button class="icon-button" data-action="add-embed" aria-label="Adicionar embed" title="Adicionar embed (até 10)"><span data-icon="plus"></span></button></div>

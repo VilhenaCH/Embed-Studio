@@ -1,14 +1,12 @@
-import { imageFormat } from './images.js?v=2.1.0';
+import { FILE_LIMIT, TOTAL_LIMIT, attachmentName, discordRequest, embedAttachments, imageFormat, isAttachment } from './images.js?v=2.2.0';
+
+export { isAttachment };
 
 // Local binary storage, separate from the small JSON drafts in localStorage.
 const files = new Map();
 const previews = new Map();
 let database = null;
-export const FILE_LIMIT = 10 * 1024 * 1024;
-export const TOTAL_LIMIT = 25 * 1024 * 1024;
-export const isAttachment = url => /^attachment:\/\/[a-zA-Z0-9_-]+\.(?:png|jpg|jpeg|gif|webp)$/.test(url || '');
-const filenameOf = url => (url || '').slice('attachment://'.length);
-export function localFile(url) { return isAttachment(url) ? files.get(filenameOf(url)) : undefined; }
+export function localFile(url) { return isAttachment(url) ? files.get(attachmentName(url)) : undefined; }
 export function localPreview(url) {
   const entry = localFile(url);
   if (!entry) return '';
@@ -16,7 +14,9 @@ export function localPreview(url) {
   return previews.get(entry.filename);
 }
 export function attachmentURLs(message) {
-  return [...new Set((message.embeds || []).flatMap(e => [e.image?.url, e.thumbnail?.url]).filter(isAttachment))];
+  const urls = embedAttachments(message.embeds);
+  if (isAttachment(message.avatar_url) && !urls.includes(message.avatar_url)) urls.push(message.avatar_url);
+  return urls;
 }
 export async function initializeUploads(messages) {
   try {
@@ -33,7 +33,7 @@ export async function initializeUploads(messages) {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-    const used = new Set(messages.flatMap(attachmentURLs).map(filenameOf));
+    const used = new Set(messages.flatMap(attachmentURLs).map(attachmentName));
     const transaction = database.transaction('images', 'readwrite');
     for (const entry of stored) {
       if (used.has(entry.filename) && entry.blob instanceof Blob) { entry.saved = true; files.set(entry.filename, entry); }
@@ -42,12 +42,13 @@ export async function initializeUploads(messages) {
     transaction.onerror = () => {}; // Cleanup failure must not block the editor.
   } catch { database = null; }
 }
-export async function storeImage(file) {
+export async function storeImage(file, { original, originalName, crop } = {}) {
   if (!file.size) throw Error('Selecione uma imagem que não esteja vazia.');
   if (file.size > FILE_LIMIT) throw Error('Use uma imagem de até 10 MB.');
   const { ext, type } = await imageFormat(file);
   const filename = `imagem_${crypto.randomUUID()}.${ext}`;
   const entry = {filename, name:file.name, blob:file.slice(0,file.size,type)};
+  if (original && crop) Object.assign(entry, { original, originalName, crop });
   files.set(filename, entry);
   let saved = false;
   if (database) {
@@ -66,29 +67,45 @@ export async function storeImage(file) {
   return {url:`attachment://${filename}`, saved};
 }
 export function uploadErrors(message) {
-  const urls = attachmentURLs(message), errors = [];
+  const urls = embedAttachments(message.embeds), errors = [];
+  if (isAttachment(message.avatar_url) && !localFile(message.avatar_url)) errors.push('Selecione novamente o arquivo do avatar.');
   if (urls.length > 10) errors.push('Use até 10 arquivos de imagem diferentes por mensagem.');
   let size = 0;
   for (const url of urls) {
     const entry = localFile(url);
-    if (!entry) errors.push('Uma imagem local está indisponível. Selecione o arquivo novamente na seção Imagens.');
+    if (!entry) errors.push('Uma imagem local está indisponível. Selecione o arquivo novamente na área correspondente.');
     else { size += entry.blob.size; if (entry.blob.size > FILE_LIMIT) errors.push('Uma imagem ultrapassa 10 MB.'); }
   }
   if (size > TOTAL_LIMIT) errors.push('As imagens somadas ultrapassam o limite de 25 MB do editor.');
   return [...new Set(errors)];
 }
-export function prepareRequest(payload) {
-  const urls = attachmentURLs(payload);
-  if (!urls.length) return {headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)};
+export function prepareRequest(payload, avatarURL) {
   const errors = uploadErrors(payload);
   if (errors.length) throw Error(errors[0]);
-  const form = new FormData();
-  const attachments = urls.map((url,id) => {
-    const entry = localFile(url);
-    form.append(`files[${id}]`, entry.blob, entry.filename);
-    return {id, filename:entry.filename};
-  });
-  form.append('payload_json', JSON.stringify({...payload,attachments}));
-  // The browser supplies Content-Type with the multipart boundary.
-  return {body:form};
+  if (isAttachment(payload.avatar_url)) {
+    if (!/^https:\/\//i.test(avatarURL || '')) throw Error('O avatar enviado por arquivo precisa de um endereço HTTPS público.');
+    payload = { ...payload, avatar_url: avatarURL };
+  }
+  return discordRequest(payload, embedAttachments(payload.embeds).map(localFile));
+}
+
+export async function uploadStudioMedia(blob, key, { avatar = false, signal } = {}) {
+  if (!key) throw Error('Informe a chave de administração do servidor para hospedar o arquivo.');
+  const endpoint = './api/admin/media' + (avatar ? '?use=avatar' : '');
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/octet-stream' },
+      body: blob,
+      signal,
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw Error('Não foi possível enviar o arquivo ao servidor do Embed Studio.');
+  }
+  const result = await response.json().catch(() => null);
+  if (!result) throw Error('Abra o editor pelo servidor do Embed Studio para hospedar este arquivo.');
+  if (!response.ok) throw Error(result.error);
+  return result;
 }

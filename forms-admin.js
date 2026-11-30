@@ -1,8 +1,11 @@
-import { blankEmbed, escapeHTML as esc } from './core.js?v=2.1.0';
-import { IMAGE_SLOTS, MAX_QUESTIONS, normalizeForm, renderAnswers } from './forms-core.js?v=2.1.0';
-import { renderEmbedPreview } from './preview.js?v=2.1.0';
+import { blankEmbed, escapeHTML as esc } from './core.js?v=2.2.0';
+import { IMAGE_SLOTS, MAX_QUESTIONS, normalizeForm, renderAnswers } from './forms-core.js?v=2.2.0';
+import { bindImagePicker, imagePicker } from './image-picker.js?v=2.2.0';
+import { attachmentName, embedAttachments, imageValue, IMAGE_PROPERTIES, setImageValue, STUDIO_FILENAME } from './images.js?v=2.2.0';
+import { renderEmbedPreview } from './preview.js?v=2.2.0';
+import { localFile, uploadStudioMedia } from './uploads.js?v=2.2.0';
 
-const draftKey = 'embedstudio.form.draft.v1';
+export const FORM_DRAFT_KEY = 'embedstudio.form.draft.v1';
 const slugFrom = title => title.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48).replace(/-$/, '');
 
@@ -34,7 +37,7 @@ function blankForm() {
 
 function storedDraft() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(draftKey));
+    const parsed = JSON.parse(localStorage.getItem(FORM_DRAFT_KEY));
     if (Array.isArray(parsed?.questions) && Array.isArray(parsed?.embed?.fields)) return parsed;
   } catch { /* The builder is available without local storage. */ }
   return starter();
@@ -51,7 +54,7 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
   const $ = selector => root.querySelector(selector);
 
   function persist() {
-    try { localStorage.setItem(draftKey, JSON.stringify(draft)); }
+    try { localStorage.setItem(FORM_DRAFT_KEY, JSON.stringify(draft)); }
     catch { /* Draft can still be submitted in this tab. */ }
   }
 
@@ -142,8 +145,9 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
       '<label>Descrição do embed<textarea data-template-meta="description" rows="4" maxlength="4096">' + esc(embed.description) + '</textarea></label>' +
       '<div class="form-grid"><label>Nome do autor<input data-template-meta="author.name" value="' + esc(embed.author.name) + '" maxlength="256"></label>' +
       '<label>Rodapé<input data-template-meta="footer.text" value="' + esc(embed.footer.text) + '" maxlength="2048"></label></div>' +
-      '<div class="form-grid"><label>URL da imagem principal<input data-template-meta="image.url" value="' + esc(embed.image.url) + '"></label>' +
-      '<label>URL da miniatura<input data-template-meta="thumbnail.url" value="' + esc(embed.thumbnail.url) + '"></label></div>' +
+      '<div class="form-grid template-image-grid">' + imagePicker('Imagem principal', 'image', embed.image.url) +
+      imagePicker('Miniatura', 'thumbnail', embed.thumbnail.url) + imagePicker('Ícone do autor', 'author', embed.author.icon_url) +
+      imagePicker('Ícone do rodapé', 'footer', embed.footer.icon_url) + '</div>' +
       draft.embed.fields.map(fieldCard).join('') +
       '<button type="button" class="button secondary" data-form-action="add-field"' + (embed.fields.length >= 25 ? ' disabled' : '') + '>Adicionar campo ao embed</button></section>' +
       '<section class="panel"><div class="panel-title"><h2>Destino e publicação</h2></div>' +
@@ -216,6 +220,32 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
     refreshPreview();
   });
 
+  bindImagePicker(root, {
+    getTarget: () => draft.embed,
+    isCurrent: target => target === draft.embed,
+    onChange: (_, slot, refresh) => {
+      persist();
+      if (refresh) render();
+      else refreshPreview();
+    },
+    notify: toast,
+  });
+
+  async function publishImages(embed) {
+    const uploads = embedAttachments([embed]).filter(url => !STUDIO_FILENAME.test(attachmentName(url)));
+    const media = new Map();
+    for (const url of uploads) {
+      const image = localFile(url);
+      if (!image) throw Error('Uma imagem do modelo está indisponível. Selecione o arquivo novamente.');
+      const uploaded = await uploadStudioMedia(image.blob, adminKey);
+      media.set(url, uploaded.attachment);
+    }
+    for (const slot of Object.keys(IMAGE_PROPERTIES)) {
+      const hosted = media.get(imageValue(embed, slot));
+      if (hosted) setImageValue(embed, slot, hosted);
+    }
+  }
+
   root.addEventListener('submit', async event => {
     if (event.target.id !== 'form-builder') return;
     event.preventDefault();
@@ -233,6 +263,8 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
     try {
       const normalized = normalizeForm(draft);
       const webhook = destination === 'manual' ? destinationURL : getHooks().find(hook => hook.id === destination)?.url || '';
+      if (!draft.id && !webhook) throw Error('Escolha o webhook que receberá as respostas.');
+      await publishImages(normalized.embed);
       const saved = await request(draft.id ? '/' + draft.id : '', draft.id ? 'PUT' : 'POST', { ...normalized, webhook });
       forms = [saved, ...forms.filter(form => form.id !== saved.id)];
       reset(saved);
@@ -322,5 +354,5 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
     render();
   });
 
-  return { render };
+  return { render, getAdminKey: () => adminKey };
 }

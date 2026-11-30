@@ -1,11 +1,11 @@
-# Embed Studio 2.1
+# Embed Studio 2.2
 
 Editor de mensagens para Discord com modelos de RPG, prévia clicável, webhooks salvos e formulários compartilháveis com envio de fotos.
 
 ## Abrir no computador
 
 1. Extraia o ZIP e abra o terminal na pasta que contém o arquivo `package.json`.
-2. Use o Node.js 22.13 ou superior. O projeto usa apenas bibliotecas do próprio Node.js.
+2. Use o Node.js 22.13 ou superior. Os módulos do editor e do recorte de GIF já estão incluídos no ZIP.
 3. Faça uma cópia de `.env.example` chamada `.env`. No PowerShell, use `Copy-Item .env.example .env`.
 4. Gere uma chave com o comando abaixo e cole o resultado depois de `STUDIO_ADMIN_KEY=` no arquivo `.env`.
 
@@ -29,7 +29,15 @@ O endereço local `127.0.0.1` só acessa o servidor que roda no próprio aparelh
 
 Em **Modelos → RPG**, escolha um dos sete exemplos e adapte títulos, campos, cores e texto. Na **Prévia do Discord**, clique no conteúdo que quer alterar. O editor seleciona o embed e abre o campo correspondente. No celular, abra **Prévia** primeiro. Pelo teclado, use Tab para escolher o trecho e Enter ou Espaço para editar.
 
-Em **Imagens**, selecione PNG, JPG, GIF ou WebP para a imagem principal e a miniatura. A prévia aparece antes do envio. O editor aceita até 10 MB por imagem e 25 MB por mensagem, sujeitos aos limites do Discord. Os arquivos ficam neste navegador enquanto forem usados pelo editor ou por rascunhos. O JSON exporta as referências das imagens locais.
+O botão **Enviar imagem ou GIF** aparece em todos os campos de mídia. Use-o no **avatar do remetente**, no **ícone do autor**, na **imagem principal**, na **miniatura** ou no **ícone do rodapé**. Todos também aceitam URL. PNG, JPG, GIF e WebP aparecem na prévia. O editor aceita até 10 MB por arquivo e 25 MB de anexos por mensagem, sujeitos aos limites do Discord.
+
+Depois de selecionar um arquivo, clique em **Ajustar recorte**. Escolha uma proporção, use o zoom e arraste a imagem para enquadrá-la. Os controles de posição também funcionam pelo teclado. Clique em **Aplicar recorte** para usar o resultado no embed. Enquanto edita o rascunho local, você pode reabrir o ajuste e escolher **Restaurar original**. O recurso também funciona nas imagens fixas dos modelos e nas fotos ou GIFs enviados pelo jogador no formulário.
+
+O recorte de GIF mantém os quadros, os tempos e a repetição. Arquivos com muitos quadros ou dimensões grandes podem exigir uma versão menor. O editor recorta WebP estático. Para ajustar uma animação WebP, carregue uma versão em GIF. Os módulos de recorte e suas licenças estão em `assets`.
+
+As imagens e os GIFs do embed são enviados como anexos. Para usar um arquivo no **avatar do remetente**, abra o editor no servidor Node com `PUBLIC_ORIGIN` apontando para o endereço HTTPS público do site e use a chave de administração. O servidor hospeda o arquivo para que o Discord possa buscar o avatar. No editor estático do GitHub Pages, use uma URL para o avatar do remetente.
+
+Os arquivos usados pelo editor e pelos rascunhos ficam no navegador. O JSON exporta as referências das imagens locais. Se importar em outro navegador, selecione os arquivos novamente.
 
 Em **Webhooks → Adicionar webhook**, dê um nome ao destino e cole a URL que o Discord mostra em **Configurações do canal → Integrações → Webhooks**. Em **Enviar mensagem**, escolha o webhook salvo. Use um canal de texto para receber respostas de formulários.
 
@@ -37,7 +45,7 @@ Em **Webhooks → Adicionar webhook**, dê um nome ao destino e cole a URL que o
 
 1. Abra **Formulários** e conecte-se usando a chave de administração do servidor.
 2. Use a ficha de personagem de exemplo ou escolha **Novo em branco**. Defina o título, o nome no link e as perguntas. É possível usar texto curto, texto longo e foto, com até 20 perguntas. Cada foto aceita até 8 MB e pode ocupar a imagem principal ou a miniatura do embed.
-3. Na seção **Modelo do embed de resposta**, escreva o embed de saída ou copie aquele selecionado no editor. Uma pergunta com chave `nome` preenche `{{nome}}` no título, na descrição, no nome do autor, no rodapé ou nos campos do embed. Respostas de texto que você deixar sem variável são incluídas como campos adicionais. Imagens fixas no modelo podem usar uma URL pública.
+3. Na seção **Modelo do embed de resposta**, escreva o embed de saída ou copie aquele selecionado no editor. Uma pergunta com chave `nome` preenche `{{nome}}` no título, na descrição, no nome do autor, no rodapé ou nos campos do embed. Respostas de texto que você deixar sem variável são incluídas como campos adicionais. Para qualquer imagem fixa do modelo, envie um arquivo ou informe uma URL. Se o jogador anexar uma foto para a mesma área, a foto substitui a imagem fixa naquela resposta.
 4. Escolha o webhook que receberá as respostas e clique em **Publicar formulário**. Copie o link ou clique em **Adicionar botão à mensagem** para usar o link numa publicação do Discord.
 5. O jogador abre o link, preenche o modal no site e envia. O servidor usa o webhook para publicar o embed com as respostas e as fotos. Edite o formulário em **Formulários publicados** para manter o mesmo link ou despublique para desativá-lo.
 
@@ -47,7 +55,7 @@ Execute `npm start` em uma hospedagem de Node.js com HTTPS e mantenha o processo
 
 Compartilhe o link que o editor hospedado gerar. Um endereço `127.0.0.1` só abre no computador em que o servidor está rodando. O editor estático continua funcionando no GitHub Pages para editar e enviar mensagens. A publicação e a coleta dos formulários precisam do processo Node.
 
-O navegador guarda os webhooks cadastrados apenas naquele site e perfil. Para um formulário publicado, o servidor guarda o webhook de destino em `forms.json` no volume privado. As respostas e fotos são encaminhadas ao Discord durante o envio e não são arquivadas pelo site. Mantenha a chave de administração, o arquivo `.env` e o volume fora de pastas públicas.
+O navegador guarda os webhooks cadastrados apenas naquele site e perfil. Para um formulário publicado, o servidor guarda o webhook de destino em `forms.json` no volume privado. Os avatares e os arquivos fixos de modelos publicados ficam na pasta `media` do volume. Quem tiver o link do arquivo hospedado pode abri-lo. As respostas e fotos dos jogadores são encaminhadas ao Discord durante o envio e não são arquivadas pelo site. Mantenha a chave de administração, o arquivo `.env` e o volume fora de pastas públicas.
 
 ## Referências para os modelos de RPG
 
@@ -59,4 +67,4 @@ Envio de arquivos e limites de mensagem. [Webhooks do Discord](https://docs.disc
 
 ## Testes
 
-Execute `npm test` para verificar publicação com chave, dados públicos, envio multipart simulado, validação de fotos, atualização, persistência, despublicação e entrega dos arquivos de instalação. O teste usa um servidor HTTP local e simula o Discord.
+Execute `npm test` para verificar a geometria do recorte, publicação com chave, dados públicos, envio multipart simulado, GIFs e imagens nos embeds, atualização, persistência, despublicação e entrega dos arquivos de instalação. O teste usa um servidor HTTP local e simula o Discord.

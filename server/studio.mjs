@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { webhookURL } from '../core.js';
 import { MAX_PHOTO, QUESTION_LIMITS, normalizeForm, renderAnswers } from '../forms-core.js';
-import { imageFormat } from '../images.js';
+import { attachmentName, discordRequest, embedAttachments, FILE_LIMIT, imageFormat, imageValue, IMAGE_PROPERTIES, STUDIO_FILENAME, TOTAL_LIMIT } from '../images.js';
+import { createMediaStore } from './media.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const staticFiles = new Map(Object.entries({
@@ -16,6 +17,11 @@ const staticFiles = new Map(Object.entries({
   '/core.js': ['core.js', 'text/javascript'],
   '/uploads.js': ['uploads.js', 'text/javascript'],
   '/images.js': ['images.js', 'text/javascript'],
+  '/image-picker.js': ['image-picker.js', 'text/javascript'],
+  '/crop-editor.js': ['crop-editor.js', 'text/javascript'],
+  '/crop-math.js': ['crop-math.js', 'text/javascript'],
+  '/crop-worker.js': ['crop-worker.js', 'text/javascript'],
+  '/gif-crop.js': ['gif-crop.js', 'text/javascript'],
   '/forms-core.js': ['forms-core.js', 'text/javascript'],
   '/forms-admin.js': ['forms-admin.js', 'text/javascript'],
   '/form-page.js': ['form-page.js', 'text/javascript'],
@@ -26,6 +32,7 @@ const staticFiles = new Map(Object.entries({
   '/sw.js': ['sw.js', 'text/javascript'],
   '/offline.html': ['offline.html', 'text/html'],
   '/assets/favicon.svg': ['assets/favicon.svg', 'image/svg+xml'],
+  '/assets/gif-codecs.js': ['assets/gif-codecs.js', 'text/javascript'],
   '/assets/ibm-plex-mono.ttf': ['assets/ibm-plex-mono.ttf', 'font/ttf'],
   '/assets/pwa-192.png': ['assets/pwa-192.png', 'image/png'],
   '/assets/pwa-512.png': ['assets/pwa-512.png', 'image/png'],
@@ -85,7 +92,7 @@ function publicForm(record) {
   };
 }
 
-async function buildSubmission(record, data) {
+async function buildSubmission(record, data, media) {
   const answers = Object.create(null);
   const photos = Object.create(null);
   const files = [];
@@ -114,20 +121,46 @@ async function buildSubmission(record, data) {
   }
 
   const message = renderAnswers(record, answers, photos);
-  if (!files.length) return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message) };
-  const body = new FormData();
-  message.attachments = files.map(({ blob, filename }, id) => {
-    body.append('files[' + id + ']', blob, filename);
-    return { id, filename };
-  });
-  body.append('payload_json', JSON.stringify(message));
-  return { body };
+  const answerFiles = new Set(files.map(file => file.filename));
+  for (const url of embedAttachments(message.embeds)) {
+    const filename = attachmentName(url);
+    if (answerFiles.has(filename)) continue;
+    const asset = await media.get(filename);
+    if (!asset) throw problem(503, 'Uma imagem do modelo está indisponível. Avise a moderação.');
+    files.push({ filename, blob: new Blob([asset.bytes], { type: asset.type }) });
+  }
+  if (files.reduce((sum, file) => sum + file.blob.size, 0) > TOTAL_LIMIT) {
+    throw Error('As imagens desta mensagem ultrapassam 25 MB.');
+  }
+  return discordRequest(message, files);
+}
+
+async function validateTemplateMedia(form, media) {
+  const sizes = new Map();
+  for (const url of embedAttachments([form.embed])) {
+    const size = await media.size(attachmentName(url));
+    if (!size) throw Error('Uma imagem do modelo está indisponível. Selecione o arquivo novamente.');
+    sizes.set(url, size);
+  }
+  const photos = form.questions.filter(question => question.type === 'image');
+  let combinations = [new Set()];
+  for (const photo of photos) {
+    const withPhoto = combinations.map(slots => new Set([...slots, photo.slot]));
+    combinations = photo.required ? withPhoto : [...combinations, ...withPhoto];
+  }
+  for (const uploadedSlots of combinations) {
+    const fixed = new Set(Object.keys(IMAGE_PROPERTIES)
+      .filter(slot => !uploadedSlots.has(slot)).map(slot => imageValue(form.embed, slot)));
+    const size = [...fixed].reduce((sum, url) => sum + (sizes.get(url) || 0), 0) + uploadedSlots.size * MAX_PHOTO;
+    if (size > TOTAL_LIMIT) throw Error('As imagens do modelo e dos jogadores podem ultrapassar 25 MB. Reduza os arquivos fixos.');
+  }
 }
 
 export async function createStudioServer({ adminKey = '', dataDir, publicOrigin = '', fetchDiscord = fetch }) {
   const publicBase = publicOrigin ? new URL(publicOrigin).origin : '';
   const keyDigest = digest('Bearer ' + adminKey);
   await mkdir(dataDir, { recursive: true, mode: 0o700 });
+  const media = await createMediaStore(dataDir);
   const db = join(dataDir, 'forms.json');
   let records = [];
   try {
@@ -154,6 +187,11 @@ export async function createStudioServer({ adminKey = '', dataDir, publicOrigin 
   const attempts = new Map();
   let activeSubmissions = 0;
 
+  function requireAdmin(req) {
+    if (!adminKey) throw problem(503, 'Configure STUDIO_ADMIN_KEY no servidor para administrar uploads e formulários.');
+    if (!timingSafeEqual(digest(req.headers.authorization || ''), keyDigest)) throw problem(401, 'Chave de administração inválida.');
+  }
+
   function admission(id) {
     const now = Date.now();
     for (const [key, bucket] of attempts) {
@@ -175,8 +213,9 @@ export async function createStudioServer({ adminKey = '', dataDir, publicOrigin 
       let request;
       try {
         const data = await new Response(bytes, { headers: { 'Content-Type': contentType } }).formData();
-        request = await buildSubmission(record, data);
+        request = await buildSubmission(record, data, media);
       } catch (error) {
+        if (error.status) throw error;
         throw problem(400, error instanceof TypeError ? 'O envio do formulário está inválido. Reabra o link e tente novamente.' : error.message);
       }
       const url = webhookURL(record.webhook);
@@ -208,16 +247,47 @@ export async function createStudioServer({ adminKey = '', dataDir, publicOrigin 
       res.end(JSON.stringify(body));
     };
     try {
-      const pathname = new URL(req.url, 'http://localhost').pathname;
+      const parsedURL = new URL(req.url, 'http://localhost');
+      const { pathname } = parsedURL;
       const method = req.method;
       if (method !== 'GET' && method !== 'HEAD') {
         const origin = publicBase || 'http://' + req.headers.host;
         if (req.headers.origin !== origin) throw problem(403, 'Abra o site pelo endereço configurado para usar os formulários.');
       }
+      if (pathname === '/api/admin/media') {
+        requireAdmin(req);
+        if (method !== 'POST') throw problem(405, 'Método indisponível.');
+        const avatar = parsedURL.searchParams.get('use') === 'avatar';
+        if (avatar && !publicBase.startsWith('https://')) {
+          throw problem(503, 'O avatar enviado por arquivo precisa que o servidor tenha PUBLIC_ORIGIN com um endereço HTTPS público.');
+        }
+        const bytes = await readBody(req, FILE_LIMIT);
+        let filename;
+        try { filename = await media.put(bytes); }
+        catch (error) {
+          if (error.code) throw error;
+          throw problem(400, error.message);
+        }
+        const path = '/media/' + filename;
+        return json(201, {
+          path, attachment: 'attachment://' + filename,
+          ...(avatar ? { url: new URL(path, publicBase).href } : {}),
+        });
+      }
+      if (pathname.startsWith('/media/') && ['GET', 'HEAD'].includes(method)) {
+        const filename = pathname.slice('/media/'.length);
+        if (!STUDIO_FILENAME.test(filename)) throw problem(404, 'Imagem não encontrada.');
+        const asset = await media.get(filename);
+        if (!asset) throw problem(404, 'Imagem não encontrada.');
+        res.writeHead(200, {
+          'Content-Type': asset.type, 'Content-Length': asset.bytes.length,
+          'Cache-Control': 'public, max-age=31536000, immutable',
+        });
+        return res.end(method === 'HEAD' ? undefined : asset.bytes);
+      }
       const manage = /^\/api\/admin\/forms(?:\/([a-f0-9]{16}))?$/.exec(pathname);
       if (manage) {
-        if (!adminKey) throw problem(503, 'Configure STUDIO_ADMIN_KEY no servidor para publicar formulários.');
-        if (!timingSafeEqual(digest(req.headers.authorization || ''), keyDigest)) throw problem(401, 'Chave de administração inválida.');
+        requireAdmin(req);
         const id = manage[1];
         if (method === 'GET' && !id) return json(200, { forms: records.map(adminForm), publicOrigin: publicBase });
         if (method === 'DELETE' && id) {
@@ -231,7 +301,13 @@ export async function createStudioServer({ adminKey = '', dataDir, publicOrigin 
         if ((method === 'POST' && !id) || (method === 'PUT' && id)) {
           const input = await readJson(req);
           let form;
-          try { form = normalizeForm(input); } catch (error) { throw problem(400, error.message); }
+          try {
+            form = normalizeForm(input);
+            await validateTemplateMedia(form, media);
+          } catch (error) {
+            if (error.code) throw error;
+            throw problem(400, error.message);
+          }
           const destination = input.webhook ? webhookURL(input.webhook) : null;
           if (input.webhook && !destination) throw problem(400, 'Selecione um webhook válido do Discord.');
           const saved = await mutate(next => {
