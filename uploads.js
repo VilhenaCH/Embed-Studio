@@ -1,3 +1,5 @@
+import { imageFormat } from './images.js?v=2.1.0';
+
 // Local binary storage, separate from the small JSON drafts in localStorage.
 const files = new Map();
 const previews = new Map();
@@ -43,14 +45,7 @@ export async function initializeUploads(messages) {
 export async function storeImage(file) {
   if (!file.size) throw Error('Selecione uma imagem que não esteja vazia.');
   if (file.size > FILE_LIMIT) throw Error('Use uma imagem de até 10 MB.');
-  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  const matches = (offset, values) => values.every((v, i) => bytes[offset + i] === v);
-  let ext, type;
-  if (matches(0, [137,80,78,71,13,10,26,10])) { ext = 'png'; type = 'image/png'; }
-  else if (matches(0, [255,216,255])) { ext = 'jpg'; type = 'image/jpeg'; }
-  else if (matches(0, [71,73,70,56]) && [55,57].includes(bytes[4]) && bytes[5] === 97) { ext = 'gif'; type = 'image/gif'; }
-  else if (matches(0, [82,73,70,70]) && matches(8, [87,69,66,80])) { ext = 'webp'; type = 'image/webp'; }
-  else throw Error('Formato não aceito. Escolha uma imagem PNG, JPG, GIF ou WebP.');
+  const { ext, type } = await imageFormat(file);
   const filename = `imagem_${crypto.randomUUID()}.${ext}`;
   const entry = {filename, name:file.name, blob:file.slice(0,file.size,type)};
   files.set(filename, entry);

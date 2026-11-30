@@ -1,0 +1,80 @@
+export const rpgModels = [
+  {
+    name: 'Mural de missões', icon: 'list', color: '#d9a347',
+    desc: 'Gancho, perigo e pagamento para o próximo trabalho.',
+    author: 'Guilda do Farol', title: 'As luzes da Mina Corvo',
+    body: 'Há três noites, lanternas ardem numa mina interditada. Ontem, a guarda ouviu de lá o sino que a cidade perdeu há vinte anos.\n\n**Contrato aberto.** Procurem Jana na estalagem antes do anoitecer.',
+    fields: [
+      { name: 'Local', value: 'Minas de Corvo', inline: true },
+      { name: 'Pagamento', value: '80 peças de ouro', inline: true },
+      { name: 'Pista', value: 'As lanternas apagam ao ouvir o próprio nome.' },
+    ],
+    footer: 'Exemplo · aviso de missão',
+  },
+  {
+    name: 'Ficha de personagem', icon: 'user', color: '#aa83e4',
+    desc: 'Retrato, identidade e ganchos de interpretação.',
+    author: 'Arquivo de personagens', title: 'Iara Vento-Cinzento',
+    body: '*“Eu conserto o que já disseram que era impossível.”*\n\nCartógrafa da costa e colecionadora de mapas que discordam entre si.',
+    fields: [
+      { name: 'Origem', value: 'Porto da Maré', inline: true },
+      { name: 'Classe', value: 'Artífice · nível 3', inline: true },
+      { name: 'Vínculo', value: 'Deve um favor à vigia do farol.' },
+    ],
+    footer: 'Exemplo · ficha de personagem',
+  },
+  {
+    name: 'Diário de campanha', icon: 'bookmark', color: '#67ae91',
+    desc: 'Memória da sessão e pistas para o próximo encontro.',
+    author: 'Diário de campanha', title: 'O mapa em branco',
+    body: 'A expedição achou o cartógrafo na estação desativada. Ele entregou um mapa vazio. À luz da lua, apareceu a linha de uma ferrovia que ninguém construiu.',
+    fields: [
+      { name: 'O grupo descobriu', value: 'Os trilhos só aparecem na maré baixa.' },
+      { name: 'Próximo passo', value: 'Encontrar a antiga operadora da estação.' },
+    ],
+    footer: 'Exemplo · resumo da sessão',
+  },
+  {
+    name: 'Arquivo de NPC', icon: 'folder', color: '#ec9caa',
+    desc: 'Voz, objetivo e segredo de um personagem do mestre.',
+    author: 'Arquivo de NPCs', title: 'Lídia, a relojoeira',
+    body: '*“O tempo que você perdeu ainda está em algum lugar.”*\n\nLídia conserta relógios que param de funcionar sempre no mesmo minuto.',
+    fields: [
+      { name: 'Onde encontrar', value: 'Oficina atrás do mercado.', inline: true },
+      { name: 'O que procura', value: 'Um relógio sem ponteiros.', inline: true },
+      { name: 'Segredo do mestre', value: 'O primeiro relógio que ela consertou ainda marca amanhã.' },
+    ],
+    footer: 'Exemplo · arquivo do mestre',
+  },
+  {
+    name: 'Bilhete encontrado', icon: 'layers', color: '#bb855b',
+    desc: 'Handout para entregar uma pista na voz do mundo.',
+    author: 'Documento de campanha', title: 'A carta sob a porta',
+    body: '~~Queime este bilhete.~~\n\n**Dobre-o em quatro.** Vá à ponte quando o último bonde passar. Se alguém disser que veio da minha parte, peça que nomeie a rua onde nos conhecemos.',
+    fields: [{ name: 'Detalhe visível', value: 'A marca no papel parece a de uma passagem de bonde.' }],
+    footer: 'Exemplo · item encontrado',
+  },
+  {
+    name: 'Convocação de sessão', icon: 'clock', color: '#66aedc',
+    desc: 'Horário, ponto de partida e confirmação de presença.',
+    author: 'Agenda da campanha', title: 'As portas da cidade alagada',
+    body: 'O grupo volta à cidade um dia antes da cheia. Separe os itens que seu personagem carrega e escolha onde ele passa a noite.',
+    fields: [
+      { name: 'Quando', value: 'Preencha data, horário e fuso.', inline: true },
+      { name: 'Onde', value: 'Indique o canal ou a mesa virtual.', inline: true },
+      { name: 'Confirmação', value: 'Responda no tópico da sessão.' },
+    ],
+    footer: 'Exemplo · convocação',
+  },
+  {
+    name: 'Gazeta da cidade', icon: 'grid', color: '#c6a5dc',
+    desc: 'Notícias e rumores para jogar entre sessões.',
+    author: 'Gazeta do Porto', title: 'Um bairro a mais no mapa',
+    body: '**Edição da manhã.** A prefeitura confirma que entregou mapas com uma rua desconhecida. Alega erro da gráfica. A gráfica nega conhecer a prefeitura.',
+    fields: [
+      { name: 'Rumor', value: 'A rua aparece nas cartas endereçadas a quem mudou de nome.' },
+      { name: 'Serviço', value: 'Correios recebem devoluções até o toque dos sinos.' },
+    ],
+    footer: 'Exemplo · notícia em jogo',
+  },
+];

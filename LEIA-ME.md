@@ -1,111 +1,62 @@
-# Embed Studio
+# Embed Studio 2.1
 
-## Correção v1.1.1
+Editor de mensagens para Discord com modelos de RPG, prévia clicável, webhooks salvos e formulários compartilháveis com envio de fotos.
 
-Corrigido um erro de seleção de elementos que interrompia a inicialização antes da seção de botões. **Botões e formulários** agora aparece no início do editor, antes de Identidade da mensagem. No celular, selecione a aba **Editar**.
+## Abrir no computador
 
-Para atualizar, substitua todos os arquivos do site pelo conteúdo deste pacote, preservando a pasta `assets`. As referências de JS e CSS foram versionadas para evitar reutilização dos arquivos antigos em cache. Se a versão antiga continuar aparecendo após sua publicação, recarregue com Ctrl+F5. Não limpe os dados do site: isso apagaria seus rascunhos e webhooks locais. Não foram executados testes nem envios reais nesta correção.
+1. Extraia o ZIP e abra o terminal na pasta que contém o arquivo `package.json`.
+2. Use o Node.js 22.13 ou superior. O projeto usa apenas bibliotecas do próprio Node.js.
+3. Faça uma cópia de `.env.example` chamada `.env`. No PowerShell, use `Copy-Item .env.example .env`.
+4. Gere uma chave com o comando abaixo e cole o resultado depois de `STUDIO_ADMIN_KEY=` no arquivo `.env`.
 
-Editor de mensagens embed para Discord, em português, responsivo e pronto para GitHub Pages. Não precisa de instalação, banco de dados, servidor próprio ou etapa de build.
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
 
-## Colocar no GitHub Pages
+5. Execute `npm start` e abra [o editor local](http://127.0.0.1:8787/). No PowerShell, `npm.cmd start` também funciona.
 
-1. Extraia este ZIP.
-2. Coloque **o conteúdo da pasta `embed-studio` na raiz do repositório**. O `index.html` deve ficar diretamente na raiz, junto de `styles.css`, `app.js`, `core.js` e da pasta `assets`.
-3. No repositório, vá a **Settings → Pages**.
-4. Em **Build and deployment**, escolha **Deploy from a branch**.
-5. Selecione a branch com os arquivos, normalmente `main`, e a pasta **/ (root)**. Salve.
-6. Quando a publicação do GitHub terminar, abra a URL mostrada em Pages.
+## Instalar no Android
 
-Os caminhos são relativos, então também funcionam em `https://usuario.github.io/nome-do-repositorio/`. Preserve o arquivo `.nojekyll`. O `package.json` apenas identifica o projeto; não é necessário executar npm. Não é necessário configurar secrets, tokens ou GitHub Actions.
+1. Abra o endereço HTTPS do editor no Chrome do Android.
+2. Toque em **Instalar app** no topo do editor e confirme. Se o Chrome ainda não tiver apresentado a janela, use o menu ⋮ e toque em **Instalar app** ou **Instalar e criar atalho**.
+3. Abra **Embed Studio** pela tela inicial ou pela lista de apps. Ele abre em uma janela própria.
 
-Para abrir antes de publicar, sirva a pasta com um servidor HTTP local, como a extensão Live Server do VS Code. Abrir `index.html` por duplo clique pode bloquear os módulos JavaScript em `file://`.
+Após abrir o editor online pela primeira vez, você pode editar rascunhos, usar os modelos e selecionar imagens locais offline. Enviar ao Discord, consultar formulários publicados ou receber respostas exige conexão. Imagens externas precisam estar acessíveis para aparecer na prévia. [Ajuda do Chrome para instalar aplicativos web](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid)
 
-## Recursos
+O endereço local `127.0.0.1` só acessa o servidor que roda no próprio aparelho. Para instalar no celular, use o endereço HTTPS da hospedagem. A instalação do editor também funciona no GitHub Pages quando todos os arquivos estáticos desta versão são publicados juntos.
 
-- Editor visual e prévia aproximada do Discord, com alternância desktop/mobile.
-- Seis modelos: boas-vindas, comunicado, regras, evento, atualização e em branco.
-- Até 10 embeds: título, descrição com Markdown, link, cor, autor, imagens, miniatura, campos lado a lado, rodapé e data/hora.
-- Nome e avatar do remetente e mensagem fora do embed.
-- Contadores e validação dos limites de caracteres, campos e URLs antes do envio.
-- Webhooks identificados por nome, com edição e exclusão do armazenamento local.
-- Salvamento automático do trabalho atual e biblioteca de rascunhos nomeados.
-- Importação, cópia e download do JSON da mensagem, sem webhooks.
-- Envio direto ao Discord e suporte a tópico existente ou novo tópico de fórum.
-- Tratamento de erros de acesso, webhook inexistente, limite de envio e falha de conexão.
+## Criar a mensagem do Discord
 
-## Como usar
+Em **Modelos → RPG**, escolha um dos sete exemplos e adapte títulos, campos, cores e texto. Na **Prévia do Discord**, clique no conteúdo que quer alterar. O editor seleciona o embed e abre o campo correspondente. No celular, abra **Prévia** primeiro. Pelo teclado, use Tab para escolher o trecho e Enter ou Espaço para editar.
 
-1. Escolha um modelo e personalize o conteúdo.
-2. Expanda as seções Autor, Campos, Imagens e Rodapé conforme precisar.
-3. No Discord, abra **Configurações do canal → Integrações → Webhooks** e crie um webhook. É necessário ter permissão para gerenciar webhooks.
-4. Copie a URL e salve na aba **Webhooks**. Você também pode usá-la apenas uma vez na janela de envio.
-5. Clique em **Enviar mensagem**, selecione o destino e clique em **Enviar agora**.
+Em **Imagens**, selecione PNG, JPG, GIF ou WebP para a imagem principal e a miniatura. A prévia aparece antes do envio. O editor aceita até 10 MB por imagem e 25 MB por mensagem, sujeitos aos limites do Discord. Os arquivos ficam neste navegador enquanto forem usados pelo editor ou por rascunhos. O JSON exporta as referências das imagens locais.
 
-O webhook determina o canal de destino. O aplicativo cria novas mensagens; não altera mensagens já publicadas. Para um canal de fórum, informe o ID de um tópico existente ou o nome de um novo tópico. Em um canal de texto comum, deixe esses campos vazios.
+Em **Webhooks → Adicionar webhook**, dê um nome ao destino e cole a URL que o Discord mostra em **Configurações do canal → Integrações → Webhooks**. Em **Enviar mensagem**, escolha o webhook salvo. Use um canal de texto para receber respostas de formulários.
 
-## Dados locais e limites
+## Publicar um formulário
 
-Textos, rascunhos e webhooks são armazenados em `localStorage`. Imagens selecionadas ficam em IndexedDB no navegador atual. Webhooks são credenciais de envio e são salvos sem criptografia quando você solicita. Não há servidor intermediário, telemetria, dependências externas ou sincronização. Não inclua URLs reais de webhook nos arquivos do repositório.
+1. Abra **Formulários** e conecte-se usando a chave de administração do servidor.
+2. Use a ficha de personagem de exemplo ou escolha **Novo em branco**. Defina o título, o nome no link e as perguntas. É possível usar texto curto, texto longo e foto, com até 20 perguntas. Cada foto aceita até 8 MB e pode ocupar a imagem principal ou a miniatura do embed.
+3. Na seção **Modelo do embed de resposta**, escreva o embed de saída ou copie aquele selecionado no editor. Uma pergunta com chave `nome` preenche `{{nome}}` no título, na descrição, no nome do autor, no rodapé ou nos campos do embed. Respostas de texto que você deixar sem variável são incluídas como campos adicionais. Imagens fixas no modelo podem usar uma URL pública.
+4. Escolha o webhook que receberá as respostas e clique em **Publicar formulário**. Copie o link ou clique em **Adicionar botão à mensagem** para usar o link numa publicação do Discord.
+5. O jogador abre o link, preenche o modal no site e envia. O servidor usa o webhook para publicar o embed com as respostas e as fotos. Edite o formulário em **Formulários publicados** para manter o mesmo link ou despublique para desativá-lo.
 
-Limpar os dados do site apaga rascunhos e webhooks. Abas privadas, bloqueio de armazenamento e falta de espaço podem impedir a persistência. O app mostra falhas de salvamento. Abas simultâneas não sincronizam o estado; prefira editar em uma aba. Para backup de uma mensagem, baixe seu JSON. Esse backup não contém destinos nem credenciais.
+## Hospedar os links para os jogadores
 
-O navegador faz o envio diretamente aos domínios oficiais do Discord. A disponibilidade depende da conexão, das permissões e da política de acesso do Discord. Não há proxy. Se não houver confirmação por falha de rede ou tempo esgotado, confira o canal antes de repetir o envio.
+Execute `npm start` em uma hospedagem de Node.js com HTTPS e mantenha o processo online. Configure `HOST=0.0.0.0` se a plataforma precisar acessar o processo pelo IP interno. Use a porta fornecida pela hospedagem e defina `PUBLIC_ORIGIN` com o endereço HTTPS final do site, sem caminho. Monte um volume privado e persistente em `STUDIO_DATA_DIR`. Use uma instância do servidor por volume. Se houver proxy reverso, permita requisições multipart de pelo menos 17 MiB.
 
-Imagens podem ser selecionadas do dispositivo ou usar URLs públicas diretas. O navegador acessa o endereço informado para renderizar a prévia. Imagens selecionadas são enviadas como anexos junto da mensagem. A prévia tem suporte básico a Markdown; a aparência final, emojis, alinhamento e sintaxes avançadas dependem do cliente Discord. Menções são enviadas com `allowed_mentions.parse: []`, evitando notificações involuntárias.
+Compartilhe o link que o editor hospedado gerar. Um endereço `127.0.0.1` só abre no computador em que o servidor está rodando. O editor estático continua funcionando no GitHub Pages para editar e enviar mensagens. A publicação e a coleta dos formulários precisam do processo Node.
 
-Os imports aceitam os campos editáveis da mensagem; componentes interativos, outros anexos, enquetes, TTS e outras propriedades extras não são importados. JSONs de outros editores podem ter envelopes próprios que precisam ser removidos (o objeto deve conter `content` e/ou `embeds`).
+O navegador guarda os webhooks cadastrados apenas naquele site e perfil. Para um formulário publicado, o servidor guarda o webhook de destino em `forms.json` no volume privado. As respostas e fotos são encaminhadas ao Discord durante o envio e não são arquivadas pelo site. Mantenha a chave de administração, o arquivo `.env` e o volume fora de pastas públicas.
 
-## Validação manual sugerida
+## Referências para os modelos de RPG
 
-Conforme solicitado, **não foram executados testes automatizados, testes no navegador nem envios reais**. O projeto passou por revisão estática do código. Antes de usar em um canal real:
+- **PhD20** mostra um embed usado para narrar um descanso longo. A mesma estrutura serve para recapitulações, itens encontrados e acontecimentos do cenário. Inspirou o diário, o bilhete e a gazeta. [Chronicle RPG Adventures with Discord Embeds](https://phd20.com/blog/chronicle-rpgs-with-discord-embeds/)
+- **Avrae** usa embeds de ficha no Discord. A organização por informações curtas orientou a ficha de personagem e o arquivo de NPC. [Comandos do Avrae](https://avrae.io/commands/)
+- **Discohook** permite experimentar a hierarquia de autor, título, cor, campos, rodapé e imagem antes do envio. Essa composição orientou o mural de missões e a convocação. [Editor do Discohook](https://discohook.app/) · [Projeto Discohook](https://github.com/discohook/discohook)
 
-- Abra no desktop e no celular. Confira navegação, foco por teclado e alternância Editar/Prévia.
-- Edite título, descrição, cor, autor, campos, imagens e rodapé. Confira a prévia.
-- Adicione, duplique, alterne e remova embeds. Verifique os limites de 10 embeds, 25 campos e 6.000 caracteres de texto combinado.
-- Recarregue a página após editar e confirme a recuperação do rascunho, inclusive enquanto um campo está incompleto.
-- Salve e reabra um rascunho nomeado; exporte JSON e importe de volta.
-- Cadastre um webhook de um **canal de testes**, recarregue a página e confirme a persistência. Edite e remova o destino.
-- Envie uma mensagem para esse canal e confira o resultado e as imagens no Discord.
-- Tente um webhook inválido ou excluído e confira as mensagens de erro. Não faça envios em massa para testar limites.
-- Se usar fóruns, valide separadamente um tópico existente e a criação de um novo tópico.
+Envio de arquivos e limites de mensagem. [Webhooks do Discord](https://docs.discord.com/developers/resources/webhook) · [Mensagens do Discord](https://docs.discord.com/developers/resources/message)
 
-## Arquivos
+## Testes
 
-- `index.html`: estrutura e metadados.
-- `styles.css`: aparência e adaptação para celular.
-- `app.js`: interface, prévia, armazenamento e envio.
-- `core.js`: modelos, normalização, validação e serialização.
-- `uploads.js`: seleção de imagens, armazenamento local e envio de anexos.
-- `assets/favicon.svg`: identidade visual local.
-- `.nojekyll`: compatibilidade com hospedagem estática no Pages.
-
-Referências: [Discord Webhooks](https://discord.com/developers/docs/resources/webhook#execute-webhook), [Embed Limits](https://discord.com/developers/docs/resources/message#embed-object-embed-limits) e [Frontend Design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md).
-
-## Botões e formulários (v1.1)
-
-Na seção **Botões e formulários**, adicione até 5 botões de link por mensagem. Cada botão tem um texto (até 80 caracteres) e uma URL http(s) (até 512 caracteres). Os botões aparecem abaixo dos embeds, são salvos nos rascunhos e incluídos na importação/exportação JSON.
-
-**Link de formulário** preenche o texto do botão como “Preencher formulário”. Cole a URL de um formulário publicado em Google Forms, Microsoft Forms, Tally ou outro serviço. O botão abre o formulário no navegador; a criação das perguntas e o armazenamento das respostas são feitos no serviço escolhido. Este app não cria nem recebe respostas de formulários.
-
-Formulários nativos dentro do Discord (modais), botões de confirmação, cargos e ações interativas precisam de uma aplicação Discord e de um backend que processe as interações. Esses recursos não estão incluídos na versão estática de GitHub Pages.
-
-O envio utiliza botões de link de estilo 5 em uma Action Row e o parâmetro with_components=true. Não utiliza Components V2, preservando a compatibilidade com embeds tradicionais. JSONs com componentes diferentes dos botões de link são recusados para evitar perda silenciosa de ações.
-
-Validação manual adicional: adicione um link e um formulário, confira a prévia, recarregue, exporte e reimporte o JSON. Envie ao seu canal de testes e confira a abertura dos destinos. Nenhum teste ou envio foi executado nesta atualização.
-
-## Upload de imagens (v1.2.0)
-
-No editor, abra **Imagens → Escolher imagem** para selecionar um arquivo do computador ou celular. A seção Imagens já começa aberta e oferece upload para a imagem principal e a miniatura de cada embed. Também é possível usar uma URL. Avatar do remetente e ícones de autor/rodapé continuam usando URLs.
-
-- Formatos: PNG, JPG/JPEG, GIF e WebP. SVG e HEIC não são aceitos.
-- Limites do editor: até 10 MB por arquivo, 10 arquivos distintos e 25 MB somados por mensagem. São limites conservadores do app; o Discord também pode recusar arquivos conforme suas próprias regras.
-- A seleção mostra a prévia imediatamente; o arquivo só vai para o Discord quando você confirmar o envio.
-- O envio utiliza multipart/form-data, files[n], payload_json e attachment://filename. Não exige hospedagem externa de imagens nem backend.
-- Os arquivos ficam em IndexedDB e acompanham os rascunhos neste navegador. Se o armazenamento falhar, a interface informa que a imagem está disponível apenas na aba atual.
-- Limpar os dados do site apaga os arquivos. Imagens sem referência no trabalho atual ou nos rascunhos são removidas do armazenamento ao reabrir o app.
-- O JSON contém a referência da imagem, não seus bytes. Ao importar em outro navegador, selecione as imagens novamente. O envio é bloqueado enquanto houver arquivos locais ausentes.
-
-Substitua **todos os arquivos** ao atualizar, incluindo o novo uploads.js. As versões dos assets foram atualizadas para evitar cache antigo.
-
-Validação manual sugerida: escolha uma imagem e uma miniatura; confira a prévia, salve um rascunho, recarregue e abra-o novamente. Troque e remova imagens, confira um formato não aceito e um arquivo maior que o limite. Envie ao seu canal de testes, inclusive junto de botões. Não foram executados testes, publicação ou envios nesta atualização.
+Execute `npm test` para verificar publicação com chave, dados públicos, envio multipart simulado, validação de fotos, atualização, persistência, despublicação e entrega dos arquivos de instalação. O teste usa um servidor HTTP local e simula o Discord.

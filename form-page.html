@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0014">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Formulário · Embed Studio</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=2.1.0">
+  <script type="module" src="/form-page.js?v=2.1.0"></script>
+</head>
+<body class="public-page">
+  <main class="public-landing">
+    <p id="public-status" role="status">Carregando formulário…</p>
+    <button type="button" class="button primary" id="open-form" hidden>Abrir formulário</button>
+    <noscript>Ative o JavaScript para preencher o formulário.</noscript>
+  </main>
+  <dialog id="public-dialog" aria-labelledby="public-title">
+    <div class="modal-header">
+      <h1 id="public-title">Formulário</h1>
+      <button type="button" class="button secondary compact" id="close-form">Fechar</button>
+    </div>
+    <form id="public-form" class="modal-body">
+      <p id="public-intro" hidden></p>
+      <div id="public-questions"></div>
+      <p id="submission-status" role="status" tabindex="-1"></p>
+      <div class="modal-actions"><button type="submit" class="button primary">Enviar respostas</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,7 +1,12 @@
 {
   "name": "embed-studio",
-  "version": "1.2.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
-  "description": "Editor estático de embeds do Discord, pronto para GitHub Pages."
+  "description": "Editor de embeds e formulários compartilháveis para Discord.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/start.mjs",
+    "test": "node --test"
+  }
 }
