@@ -1,4 +1,4 @@
-# Embed Studio 2.3
+# Embed Studio 2.4
 
 Editor de mensagens para Discord com modelos de RPG, prévia clicável, webhooks salvos e formulários compartilháveis com envio de fotos.
 
@@ -44,6 +44,14 @@ As imagens e os GIFs do embed são enviados como anexos. Para usar um arquivo no
 Os arquivos usados pelo editor e pelos rascunhos ficam no navegador. O JSON exporta as referências das imagens locais. Se importar em outro navegador, selecione os arquivos novamente.
 
 Em **Webhooks → Adicionar webhook**, dê um nome ao destino e cole a URL que o Discord mostra em **Configurações do canal → Integrações → Webhooks**. Em **Enviar mensagem**, escolha o webhook salvo. Use um canal de texto para receber respostas de formulários.
+
+## Editar uma mensagem publicada
+
+1. No Discord, abra o menu da mensagem e selecione **Copiar link da mensagem**.
+2. No Studio, clique em **Abrir mensagem enviada**, cole o link e selecione o webhook que publicou a mensagem. Você também pode informar o ID da mensagem. Se usar apenas o ID para um tópico ou fórum, informe o ID do tópico.
+3. Faça as alterações na prévia ou no editor e clique em **Salvar no Discord**. A atualização é aplicada ao mesmo post. O nome e o avatar do remetente continuam sendo os da publicação original. [Edição de mensagens de webhook do Discord](https://docs.discord.com/developers/resources/webhook#edit-webhook-message)
+
+Depois de um envio pelo Studio, o botão **Editar esta mensagem** abre a publicação a partir da confirmação. Ao escolher **Sair da edição**, o Studio recupera a mensagem que você estava preparando antes. A edição publicada precisa de conexão e usa o webhook original.
 
 ## Publicar um formulário
 

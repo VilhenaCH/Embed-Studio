@@ -1,5 +1,5 @@
-import { IMAGE_PROPERTIES, imageValue, isAttachment } from './images.js?v=2.3.0';
-import { rpgModels } from './rpg-models.js?v=2.3.0';
+import { IMAGE_PROPERTIES, imageValue, isAttachment } from './images.js?v=2.4.0';
+import { rpgModels } from './rpg-models.js?v=2.4.0';
 export const blankEmbed = () => ({title:'',description:'',url:'',color:'#5865f2',author:{name:'',url:'',icon_url:''},footer:{text:'',icon_url:''},image:{url:''},thumbnail:{url:''},fields:[],timestamp:''});
 function restoreDraftBase(raw){
  const str=v=>typeof v==='string'?v:'';

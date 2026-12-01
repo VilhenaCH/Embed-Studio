@@ -16,6 +16,7 @@ const staticFiles = new Map(Object.entries({
   '/app.js': ['app.js', 'text/javascript'],
   '/core.js': ['core.js', 'text/javascript'],
   '/uploads.js': ['uploads.js', 'text/javascript'],
+  '/webhook-message.js': ['webhook-message.js', 'text/javascript'],
   '/images.js': ['images.js', 'text/javascript'],
   '/image-picker.js': ['image-picker.js', 'text/javascript'],
   '/crop-editor.js': ['crop-editor.js', 'text/javascript'],

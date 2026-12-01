@@ -28,7 +28,7 @@ export function discordRequest(payload, files) {
     form.append('files[' + id + ']', blob, filename);
     return { id, filename };
   });
-  form.append('payload_json', JSON.stringify({ ...payload, attachments }));
+  form.append('payload_json', JSON.stringify({ ...payload, attachments: [...(payload.attachments || []), ...attachments] }));
   return { body: form };
 }
 

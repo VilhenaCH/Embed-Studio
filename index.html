@@ -10,9 +10,9 @@
   <title>Embed Studio — Editor para Discord</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=2.3.0">
-  <script type="module" src="./pwa.js?v=2.3.0"></script>
-  <script type="module" src="./app.js?v=2.3.0"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.4.0">
+  <script type="module" src="./pwa.js?v=2.4.0"></script>
+  <script type="module" src="./app.js?v=2.4.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
@@ -38,20 +38,25 @@
         <span id="save-status" class="save-status" role="status"><span data-icon="check-circle"></span>Salvo neste navegador</span>
         <button type="button" class="button secondary compact install-button" id="install-app" aria-label="Instalar aplicativo" hidden><span data-icon="download"></span><span>Instalar app</span></button>
         <button type="button" class="button secondary compact" data-action="json" aria-label="Importar ou exportar JSON"><span data-icon="code"></span><span>JSON</span></button>
-        <button type="button" class="button primary" data-action="send"><span data-icon="send"></span><span>Enviar mensagem</span></button>
+        <button type="button" class="button primary" id="publish-action" data-action="send"><span data-icon="send"></span><span id="publish-action-label">Enviar mensagem</span></button>
       </div>
     </header>
     <p id="offline-notice" class="offline-notice" role="status" hidden>Sem conexão. Você pode editar seus rascunhos. Enviar ao Discord e publicar formulários exige internet.</p>
     <main id="main" tabindex="-1">
       <section id="view-editor" class="view">
-        <div class="page-heading"><div><h1>Editor de embeds</h1><p>Monte sua mensagem e confira como ela ficará no Discord.</p></div><button class="button secondary" data-action="save-draft"><span data-icon="bookmark"></span>Salvar rascunho</button></div>
+        <div class="page-heading"><div><h1>Editor de embeds</h1><p>Monte sua mensagem e confira como ela ficará no Discord.</p></div><div class="editor-page-actions"><button type="button" class="button secondary" data-action="open-post"><span data-icon="edit"></span>Abrir mensagem enviada</button><button class="button secondary" data-action="save-draft"><span data-icon="bookmark"></span>Salvar rascunho</button></div></div>
+        <section id="published-editor-banner" class="published-editor-banner" aria-label="Edição de mensagem publicada" hidden>
+          <div><strong>Editando mensagem publicada</strong><p id="published-editor-status"></p><a id="published-editor-link" target="_blank" rel="noopener noreferrer" hidden>Ver no Discord</a></div>
+          <button type="button" class="button secondary compact" data-action="exit-post">Sair da edição</button>
+        </section>
         <section class="template-strip" aria-labelledby="quick-templates-title"><div class="strip-label"><span data-icon="sparkles"></span><span id="quick-templates-title">Modelos de RPG</span></div><div id="quick-templates" class="quick-templates"></div><button class="text-button" data-view="templates">Ver todos<span data-icon="arrow-right"></span></button></section>
         <div class="mobile-view-switch" role="group" aria-label="Área de trabalho"><button class="active" data-mobile="edit" aria-pressed="true"><span data-icon="edit"></span>Editar</button><button data-mobile="preview" aria-pressed="false"><span data-icon="eye"></span>Prévia</button></div>
         <div class="editor-grid" id="editor-grid">
           <div class="editor-column">
             <section class="panel identity-panel">
               <div class="panel-title"><span class="section-icon" data-icon="user"></span><h2>Identidade da mensagem</h2><span class="optional-tag">Opcional</span></div>
-              <div class="form-grid"><label>Nome do remetente<input id="message-username" data-message="username" maxlength="80" placeholder="Nome padrão do webhook" autocomplete="off"></label><div id="avatar-picker"></div></div>
+              <fieldset class="form-grid" id="message-identity-fields" aria-label="Nome e avatar do remetente"><label>Nome do remetente<input id="message-username" data-message="username" maxlength="80" placeholder="Nome padrão do webhook" autocomplete="off"></label><div id="avatar-picker"></div></fieldset>
+              <p id="published-identity-hint" class="field-hint" hidden>O Discord mantém o nome e o avatar da publicação original.</p>
               <label class="content-label">Mensagem fora do embed <span class="counter" data-count="content">0 / 2000</span><textarea id="message-content" data-message="content" rows="2" maxlength="2000" placeholder="Um recado para acompanhar o embed…"></textarea></label>
             </section>
             <div class="embed-bar"><div id="embed-tabs" class="embed-tabs" role="tablist" aria-label="Embeds da mensagem"></div><button class="icon-button" data-action="add-embed" aria-label="Adicionar embed" title="Adicionar embed (até 10)"><span data-icon="plus"></span></button></div>

@@ -1,4 +1,4 @@
-import { FILE_LIMIT, TOTAL_LIMIT, attachmentName, discordRequest, embedAttachments, imageFormat, isAttachment } from './images.js?v=2.3.0';
+import { FILE_LIMIT, TOTAL_LIMIT, attachmentName, discordRequest, embedAttachments, imageFormat, isAttachment } from './images.js?v=2.4.0';
 
 export { isAttachment };
 

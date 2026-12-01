@@ -1,6 +1,6 @@
-import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.3.0';
-import { localPreview } from './uploads.js?v=2.3.0';
-import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.3.0';
+import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.4.0';
+import { localPreview } from './uploads.js?v=2.4.0';
+import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.4.0';
 
 export function imageControl(slot, url) {
   return (isAttachment(url) ? '[data-image-upload="' : '[data-image-url="') + slot + '"]';

@@ -1,9 +1,9 @@
-import { blankEmbed, escapeHTML as esc } from './core.js?v=2.3.0';
-import { IMAGE_SLOTS, MAX_QUESTIONS, normalizeForm, renderAnswers } from './forms-core.js?v=2.3.0';
-import { bindImagePicker, imagePicker } from './image-picker.js?v=2.3.0';
-import { attachmentName, embedAttachments, imageValue, IMAGE_PROPERTIES, setImageValue, STUDIO_FILENAME } from './images.js?v=2.3.0';
-import { renderEmbedPreview } from './preview.js?v=2.3.0';
-import { localFile, uploadStudioMedia } from './uploads.js?v=2.3.0';
+import { blankEmbed, escapeHTML as esc } from './core.js?v=2.4.0';
+import { IMAGE_SLOTS, MAX_QUESTIONS, normalizeForm, renderAnswers } from './forms-core.js?v=2.4.0';
+import { bindImagePicker, imagePicker } from './image-picker.js?v=2.4.0';
+import { attachmentName, embedAttachments, imageValue, IMAGE_PROPERTIES, setImageValue, STUDIO_FILENAME } from './images.js?v=2.4.0';
+import { renderEmbedPreview } from './preview.js?v=2.4.0';
+import { localFile, uploadStudioMedia } from './uploads.js?v=2.4.0';
 
 export const FORM_DRAFT_KEY = 'embedstudio.form.draft.v1';
 const slugFrom = title => title.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
