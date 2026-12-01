@@ -1,5 +1,5 @@
-import { importPayload, payload, safeURL, webhookURL } from './core.js?v=2.4.0';
-import { embedAttachments, imageValue, IMAGE_PROPERTIES, setImageValue } from './images.js?v=2.4.0';
+import { importPayload, payload, safeURL, webhookURL } from './core.js?v=2.5.0';
+import { embedAttachments, imageValue, IMAGE_PROPERTIES, setImageValue } from './images.js?v=2.5.0';
 
 const snowflake = /^\d{16,22}$/;
 const messageHosts = new Set(['discord.com', 'ptb.discord.com', 'canary.discord.com', 'discordapp.com']);

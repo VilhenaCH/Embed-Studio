@@ -1,6 +1,16 @@
-import { IMAGE_PROPERTIES, imageValue, isAttachment } from './images.js?v=2.4.0';
-import { rpgModels } from './rpg-models.js?v=2.4.0';
+import { IMAGE_PROPERTIES, imageValue, isAttachment } from './images.js?v=2.5.0';
+import { rpgModels } from './rpg-models.js?v=2.5.0';
 export const blankEmbed = () => ({title:'',description:'',url:'',color:'#5865f2',author:{name:'',url:'',icon_url:''},footer:{text:'',icon_url:''},image:{url:''},thumbnail:{url:''},fields:[],timestamp:''});
+
+export function addEmbedField(embed, position, { inline = false, joinPrevious = false } = {}) {
+  if (embed.fields.length >= 25) return;
+  const previous = embed.fields[position - 1];
+  if (inline && joinPrevious && previous) previous.inline = true;
+  const field = { name: '', value: '', inline };
+  embed.fields.splice(position, 0, field);
+  return field;
+}
+
 function restoreDraftBase(raw){
  const str=v=>typeof v==='string'?v:'';
  if(!raw||!Array.isArray(raw.embeds)||!raw.embeds.length)throw Error('Rascunho inválido.');

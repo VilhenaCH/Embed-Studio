@@ -1,8 +1,8 @@
-import { escapeHTML as esc } from './core.js?v=2.4.0';
-import { openCropEditor } from './crop-editor.js?v=2.4.0';
-import { attachmentName, IMAGE_ACCEPT, imageValue, isAttachment, setImageValue, STUDIO_FILENAME } from './images.js?v=2.4.0';
-import { previewImage } from './preview.js?v=2.4.0';
-import { localFile, storeImage } from './uploads.js?v=2.4.0';
+import { escapeHTML as esc } from './core.js?v=2.5.0';
+import { openCropEditor } from './crop-editor.js?v=2.5.0';
+import { attachmentName, IMAGE_ACCEPT, imageValue, isAttachment, setImageValue, STUDIO_FILENAME } from './images.js?v=2.5.0';
+import { previewImage } from './preview.js?v=2.5.0';
+import { localFile, storeImage } from './uploads.js?v=2.5.0';
 
 export function imagePicker(label, slot, url, { compact = false } = {}) {
   const attached = isAttachment(url);

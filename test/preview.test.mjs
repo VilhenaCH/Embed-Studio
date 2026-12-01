@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blankEmbed, payload } from '../core.js';
+import { addEmbedField, blankEmbed, payload } from '../core.js';
 import { previewFieldRows, renderEmbedPreview } from '../preview.js';
 
 const side = { name: 'Coluna', value: 'Texto', inline: true };
@@ -28,4 +28,19 @@ test('only an editable preview renders contextual actions for missing content', 
   assert.match(renderEmbedPreview(embed, 0), /data-preview-field="inline"/);
   assert.doesNotMatch(renderEmbedPreview(embed), /data-preview-(upload|field|zone)/);
   assert.deepEqual(payload({ embeds: [embed] }).embeds, []);
+});
+
+test('adding a column next to an isolated field sends both of them as inline', () => {
+  const embed = { ...blankEmbed(), fields: [{ ...line }] };
+  assert.match(renderEmbedPreview(embed, 0), /data-preview-field="inline" data-preview-position="1" data-preview-join="true"/);
+  const field = addEmbedField(embed, 1, { inline: true, joinPrevious: true });
+  Object.assign(field, { name: 'Coluna nova', value: 'Ao lado' });
+  assert.deepEqual(payload({ embeds: [embed] }).embeds[0].fields.map(item => item.inline), [true, true]);
+});
+
+test('a row with room for only one slot leaves the full-width separator intact', () => {
+  const embed = { ...blankEmbed(), fields: [{ ...side }, { ...side }, { ...line }] };
+  const options = renderEmbedPreview(embed, 0).split('id="preview-options-0-row-2"')[1];
+  assert.doesNotMatch(options, /data-preview-join/);
+  assert.match(options, /Adicionar campo em colunas abaixo/);
 });

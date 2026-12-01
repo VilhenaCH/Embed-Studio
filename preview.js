@@ -1,6 +1,6 @@
-import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.4.0';
-import { localPreview } from './uploads.js?v=2.4.0';
-import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.4.0';
+import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.5.0';
+import { localPreview } from './uploads.js?v=2.5.0';
+import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.5.0';
 
 export function imageControl(slot, url) {
   return (isAttachment(url) ? '[data-image-upload="' : '[data-image-url="') + slot + '"]';
@@ -67,14 +67,14 @@ export function previewFieldRows(fields, columns) {
 function renderFieldRows(fields, columns, index, renderTarget) {
   const canAdd = index !== undefined && fields.length < 25;
   const rows = previewFieldRows(fields, columns);
-  const actions = (position, columnLabel = 'Adicionar coluna') => [
-    { label: columnLabel, data: { field: 'inline', position } },
+  const actions = (position, columnLabel = 'Adicionar coluna', joinPrevious = false) => [
+    { label: columnLabel, data: { field: 'inline', position, ...(joinPrevious ? { join: 'true' } : {}) } },
     { label: 'Adicionar texto em linha inteira', data: { field: 'block', position } },
   ];
   if (!rows.length) return canAdd ? previewZone('fields-empty', 'Adicionar texto', actions(0), {
     index, className: 'preview-field-empty', hint: 'Adicionar texto ou coluna',
   }) : '';
-  const rendered = rows.map(({ start, end, inline }) => {
+  const rendered = rows.map(({ start, end, inline }, rowIndex) => {
     const cells = fields.slice(start, end).map((field, offset) => {
       const position = start + offset;
       const selector = '[data-field="' + position + '"]';
@@ -84,9 +84,13 @@ function renderFieldRows(fields, columns, index, renderTarget) {
     }).join('');
     const row = '<div class="embed-field-row" data-columns="' + (end - start) + '">' + cells + '</div>';
     if (!canAdd) return row;
-    const columnLabel = !inline ? 'Adicionar campo lado a lado'
-      : end - start === columns ? 'Nova linha de colunas' : 'Adicionar coluna';
-    return previewZone('row-' + start, 'Adicionar aqui', actions(end, columnLabel), {
+    const previous = rows[rowIndex - 1];
+    const occupied = previous?.inline ? (previous.end - previous.start) % columns : 0;
+    const joinPrevious = !inline && occupied + 2 <= columns;
+    let columnLabel = 'Adicionar coluna';
+    if (!inline && !joinPrevious) columnLabel = 'Adicionar campo em colunas abaixo';
+    else if (inline && end - start === columns) columnLabel = 'Nova linha de colunas';
+    return previewZone('row-' + start, 'Adicionar aqui', actions(end, columnLabel, joinPrevious), {
       index, className: 'preview-field-zone', body: row, hint: 'Opções depois do campo ' + end,
     });
   });

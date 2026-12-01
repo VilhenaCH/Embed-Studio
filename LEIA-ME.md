@@ -1,4 +1,4 @@
-# Embed Studio 2.4
+# Embed Studio 2.5
 
 Editor de mensagens para Discord com modelos de RPG, prévia clicável, webhooks salvos e formulários compartilháveis com envio de fotos.
 
@@ -32,6 +32,8 @@ Em **Modelos → RPG**, escolha um dos sete exemplos e adapte títulos, campos, 
 Passe o mouse sobre uma linha para ver as ações daquele ponto. **Adicionar coluna** cria um campo lado a lado. **Adicionar texto em linha inteira** insere um campo abaixo da linha. Nas áreas de mídia, escolha **Enviar imagem ou GIF** ou **Colar uma URL**. No celular, abra **Prévia** e toque no botão de adicionar da área desejada. Pelo teclado, use Tab até o botão e Enter ou Espaço para ver as opções.
 
 Desative **Mostrar ações** para ver a composição sem os espaços de edição. Essa opção só afeta a prévia.
+
+**Colunas no celular.** O Studio envia a opção **Mostrar lado a lado** para cada campo marcado. Em telas estreitas, o Discord pode empilhar esses campos. A prévia **Mobile** mostra esse caso. Para manter dois dados curtos no mesmo trecho de texto, coloque os dois em um só campo, por exemplo `**Local:** Mina Corvo · **Recompensa:** 100 PO`. [Campos de embed no Discord](https://docs.discord.com/developers/resources/message#embed-field-structure)
 
 O botão **Enviar imagem ou GIF** aparece em todos os campos de mídia. Use-o no **avatar do remetente**, no **ícone do autor**, na **imagem principal**, na **miniatura** ou no **ícone do rodapé**. Todos também aceitam URL. PNG, JPG, GIF e WebP aparecem na prévia. O editor aceita até 10 MB por arquivo e 25 MB de anexos por mensagem, sujeitos aos limites do Discord.
 

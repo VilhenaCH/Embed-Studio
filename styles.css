@@ -200,6 +200,8 @@ textarea { resize: vertical; line-height: 1.55; }
 .embed-field-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .embed-field-row[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .embed-field-row[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.preview-frame.mobile .embed-field-row { grid-template-columns: minmax(0, 1fr); }
+.preview-inline-note { color: var(--amber); font-size: 11px; margin-bottom: 10px; }
 .embed-field { min-width: 0; font-size: 11px; }
 .embed-field-name { font-weight: 700; color: var(--text); }
 .embed-empty { font-size: 11px; color: var(--muted); }
