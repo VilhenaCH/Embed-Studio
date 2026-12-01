@@ -169,7 +169,7 @@ textarea { resize: vertical; line-height: 1.55; }
 .upload-thumb { width: 42px; height: 42px; object-fit: cover; }
 .selected-image > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .selected-image small { display: block; color: var(--muted); }
-.editor-bottom, .preview-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 10px; }
+.editor-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 10px; }
 
 .preview-sticky { position: sticky; top: 15px; }
 .preview-column { min-width: 0; align-self: stretch; }
@@ -177,7 +177,6 @@ textarea { resize: vertical; line-height: 1.55; }
 .preview-instruction { margin: -4px 0 10px; font-size: 11px; }
 #toggle-preview-actions[aria-pressed=true] { color: var(--green); border-color: #00ff415c; }
 .preview-frame { background: #170e21; border: 1px solid #50385c; border-radius: var(--radius); margin-inline: auto; }
-.preview-frame.mobile { max-width: 340px; }
 .discord-toolbar { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 12px 15px; font-size: 13px; }
 .channel-hash { color: var(--amber); }
 .discord-body { padding: 16px 14px 22px; min-height: 280px; }
@@ -197,13 +196,6 @@ textarea { resize: vertical; line-height: 1.55; }
 .embed-time { color: var(--muted); }
 .embed-link { color: #d4a9fb; text-decoration: underline; }
 .embed-fields { display: grid; clear: both; gap: 8px; margin-top: 12px; }
-.embed-field-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.embed-field-row[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.embed-field-row[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.preview-frame.mobile .embed-field-row { grid-template-columns: minmax(0, 1fr); }
-.preview-inline-note { color: var(--amber); font-size: 11px; margin-bottom: 10px; }
-.preview-column-options { clear: both; margin-top: 8px; }
-.hide-preview-actions .preview-column-options { display: none; }
 .embed-code-block { margin: 0 0 3px; max-width: 100%; overflow-x: auto; padding: 8px; background: #1b1324; border-radius: 3px; color: var(--text); font: 11px/1.55 var(--mono); white-space: pre; overflow-wrap: normal; }
 .embed-code-block code { color: inherit; font: inherit; }
 .embed-field { min-width: 0; font-size: 11px; }
@@ -261,13 +253,12 @@ textarea { resize: vertical; line-height: 1.55; }
 .preview-message-add { margin-bottom: 8px; }
 .preview-editable > .preview-add-button { margin-bottom: 4px; }
 .preview-field-zone { border-bottom: 1px dashed #493653; padding-bottom: 3px; }
-.preview-field-zone > .preview-zone-tools, .preview-thumbnail-zone > .preview-zone-tools { margin-left: auto; }
-.preview-field-zone > .preview-zone-tools .preview-option-list, .preview-thumbnail-zone > .preview-zone-tools .preview-option-list { left: auto; right: 0; }
-.preview-field-zone > .preview-zone-tools { margin-top: 4px; }
-.preview-field-zone .preview-zone-trigger { min-height: 20px; }
+.preview-field-zone > .preview-add-button { display: flex; width: fit-content; min-height: 20px; margin: 4px 0 0 auto; }
+.preview-thumbnail-zone > .preview-zone-tools { margin-left: auto; }
+.preview-thumbnail-zone > .preview-zone-tools .preview-option-list { left: auto; right: 0; }
 .preview-field-zone:hover { border-color: #00ff4180; }
 .preview-field-empty { margin-top: 9px; }
-.preview-thumbnail-zone { float: right; display: grid; justify-items: end; gap: 3px; margin: 0 0 7px 7px; }
+.preview-thumbnail-zone { float: right; z-index: 1; display: grid; justify-items: end; gap: 3px; margin: 0 0 7px 7px; }
 .preview-inline-zone .preview-zone-trigger { min-height: 21px; font-size: 9px; }
 .preview-field-empty, .preview-image-zone { clear: both; }
 .preview-image-zone { margin-top: 12px; }
@@ -275,15 +266,13 @@ textarea { resize: vertical; line-height: 1.55; }
 .preview-image-empty > .preview-zone-tools { width: 100%; }
 .preview-image-empty .preview-zone-trigger { justify-content: center; width: 100%; min-height: 42px; border-style: dashed; }
 .hide-preview-actions :is(.preview-add-button, .preview-message-add, .preview-zone-tools, .preview-empty-part) { display: none; }
+.hide-preview-actions .preview-field-empty { display: none; }
 .hide-preview-actions .preview-zone:has(> .preview-zone-tools:only-child) { display: none; }
 .hide-preview-actions .preview-field-zone { border: 0; padding: 0; }
 .hide-preview-actions .preview-image-zone img { margin-bottom: 0; }
 .discord-link-buttons { display: flex; gap: 5px; flex-wrap: wrap; }
 .discord-link-button { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--surface-raised); font-size: 11px; }
-.preview-controls { margin: 11px 0; }
-.segmented { display: flex; border: 1px solid var(--border); border-radius: var(--radius); }
-.segmented button { padding: 5px 7px; }
-.segmented button.active { color: var(--green); background: #00ff4110; }
+.preview-disclaimer { margin: 11px 0; font-size: 10px; }
 .validation-card { display: flex; align-items: center; gap: 9px; padding: 10px; border: 1px solid #28633a; color: var(--green); background: #00ff4108; font-size: 11px; border-radius: var(--radius); }
 .validation-card.invalid { border-color: #82571a; color: var(--amber); background: #ffb0000b; }
 .validation-card small { display: block; color: var(--muted); margin-top: 2px; }
@@ -413,7 +402,7 @@ dialog::backdrop { background: #06010be0; }
   .preview-column, .editor-grid.show-preview .editor-column { display: none; }
   .editor-grid.show-preview .preview-column { display: block; }
   .preview-sticky { position: static; }
-  .preview-add-button, .preview-zone-trigger, .preview-inline-zone .preview-zone-trigger, .preview-field-zone .preview-zone-trigger { min-height: 30px; }
+  .preview-add-button, .preview-zone-trigger, .preview-inline-zone .preview-zone-trigger, .preview-field-zone > .preview-add-button { min-height: 30px; }
   .preview-zone-option { min-height: 36px; }
   input:not([type=checkbox]), select, textarea { font-size: 16px; }
 }

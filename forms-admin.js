@@ -1,9 +1,9 @@
-import { addColumnRow, addEmbedField, blankEmbed, EMBED_COLUMNS, escapeHTML as esc } from './core.js?v=2.7.0';
-import { IMAGE_SLOTS, MAX_QUESTIONS, normalizeForm, renderAnswers } from './forms-core.js?v=2.7.0';
-import { bindImagePicker, imagePicker } from './image-picker.js?v=2.7.0';
-import { attachmentName, embedAttachments, imageValue, IMAGE_PROPERTIES, setImageValue, STUDIO_FILENAME } from './images.js?v=2.7.0';
-import { renderEmbedPreview } from './preview.js?v=2.7.0';
-import { localFile, uploadStudioMedia } from './uploads.js?v=2.7.0';
+import { addEmbedField, blankEmbed, escapeHTML as esc, restoreDraft } from './core.js?v=2.8.0';
+import { IMAGE_SLOTS, MAX_QUESTIONS, normalizeForm, renderAnswers } from './forms-core.js?v=2.8.0';
+import { bindImagePicker, imagePicker } from './image-picker.js?v=2.8.0';
+import { attachmentName, embedAttachments, imageValue, IMAGE_PROPERTIES, setImageValue, STUDIO_FILENAME } from './images.js?v=2.8.0';
+import { renderEmbedPreview } from './preview.js?v=2.8.0';
+import { localFile, uploadStudioMedia } from './uploads.js?v=2.8.0';
 
 export const FORM_DRAFT_KEY = 'embedstudio.form.draft.v1';
 const slugFrom = title => title.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
@@ -25,10 +25,10 @@ export function characterSheetForm() {
     embed: {
       ...blankEmbed(), title: 'Ficha de {{nome}}', color: '#a782dc',
       fields: [
-        { name: 'História', value: '{{historia}}', inline: false },
-        { name: 'Origem', value: '{{origem}}', inline: true },
-        { name: 'Classe', value: '{{classe}}', inline: true },
-        { name: 'Nível', value: '{{nivel}}', inline: true },
+        { name: 'História', value: '{{historia}}' },
+        { name: 'Origem', value: '{{origem}}' },
+        { name: 'Classe', value: '{{classe}}' },
+        { name: 'Nível', value: '{{nivel}}' },
       ],
     },
   };
@@ -42,10 +42,16 @@ function blankForm() {
   };
 }
 
+function copyFormDraft(form) {
+  const draft = structuredClone(form);
+  draft.embed = restoreDraft({ embeds: [draft.embed] }).embeds[0];
+  return draft;
+}
+
 function storedDraft() {
   try {
     const parsed = JSON.parse(localStorage.getItem(FORM_DRAFT_KEY));
-    if (Array.isArray(parsed?.questions) && Array.isArray(parsed?.embed?.fields)) return parsed;
+    if (Array.isArray(parsed?.questions) && Array.isArray(parsed?.embed?.fields)) return copyFormDraft(parsed);
   } catch { /* The builder is available without local storage. */ }
   return characterSheetForm();
 }
@@ -103,8 +109,7 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
     return '<div class="form-question-card"><div class="form-grid"><label>Nome do campo<input' + p +
       '"name" maxlength="256" value="' + esc(field.name) + '" required></label><label>Valor do campo<input' + p +
       '"value" maxlength="1024" value="' + esc(field.value) + '" required></label></div>' +
-      '<div class="forms-actions question-actions"><label class="checkbox"><input type="checkbox"' + p +
-      '"inline"' + (field.inline ? ' checked' : '') + '>Mostrar lado a lado</label>' +
+      '<div class="forms-actions question-actions">' +
       '<button type="button" class="button secondary compact" data-form-remove-field="' + index + '">Remover campo</button></div></div>';
   }
 
@@ -146,7 +151,7 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
       '<button type="button" class="button secondary" data-form-action="add-question"' + (draft.questions.length >= MAX_QUESTIONS ? ' disabled' : '') + '>Adicionar pergunta</button></section>' +
       '<section class="panel"><div class="panel-title"><h2>Modelo do embed de resposta</h2></div>' +
       '<button type="button" class="button secondary compact" data-form-action="use-embed">Copiar embed selecionado no editor</button>' +
-      '<p class="field-hint form-variables">Use <code>{{chave}}</code> para inserir uma resposta. Para exibir três respostas lado a lado, coloque cada variável em um campo da mesma linha de colunas. Respostas sem variável aparecem abaixo.</p>' +
+      '<p class="field-hint form-variables">Use <code>{{chave}}</code> para inserir uma resposta. Respostas sem variável aparecem em campos adicionais.</p>' +
       '<div class="form-grid"><label>Título do embed<input data-template-meta="title" value="' + esc(embed.title) + '" maxlength="256"></label>' +
       '<label>Cor do destaque<input data-template-meta="color" type="color" value="' + esc(embed.color) + '"></label></div>' +
       '<label>Descrição do embed<textarea data-template-meta="description" rows="4" maxlength="4096">' + esc(embed.description) + '</textarea></label>' +
@@ -156,10 +161,8 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
       imagePicker('Miniatura', 'thumbnail', embed.thumbnail.url) + imagePicker('Ícone do autor', 'author', embed.author.icon_url) +
       imagePicker('Ícone do rodapé', 'footer', embed.footer.icon_url) + '</div>' +
       draft.embed.fields.map(fieldCard).join('') +
-      '<div class="button-add-actions"><button type="button" class="button secondary" data-form-action="add-field"' +
-      (embed.fields.length >= 25 ? ' disabled' : '') + '>Adicionar campo</button>' +
-      '<button type="button" class="button secondary" data-form-action="add-columns"' +
-      (embed.fields.length > 25 - EMBED_COLUMNS ? ' disabled' : '') + '>Adicionar linha de 3 colunas</button></div></section>' +
+      '<button type="button" class="button secondary" data-form-action="add-field"' +
+      (embed.fields.length >= 25 ? ' disabled' : '') + '>Adicionar campo</button></section>' +
       '<section class="panel"><div class="panel-title"><h2>Destino e publicação</h2></div>' +
       '<label>Webhook de destino<select id="form-destination"><option value="">' + (draft.id ? 'Manter o webhook publicado' : 'Escolher webhook') + '</option>' +
       options + '<option value="manual"' + (destination === 'manual' ? ' selected' : '') + '>Colar uma URL</option></select></label>' +
@@ -185,7 +188,7 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
   }
 
   function reset(form) {
-    draft = structuredClone(form);
+    draft = copyFormDraft(form);
     destination = '';
     destinationURL = '';
     persist();
@@ -329,10 +332,9 @@ export function createFormsEditor(root, { getHooks, getActiveEmbed, useLink, toa
           $('[data-q="' + (draft.questions.length - 1) + '"][data-prop=label]')?.focus();
           return;
         }
-        case 'add-field':
-        case 'add-columns': {
-          const position = data.formAction === 'add-columns' ? addColumnRow(draft.embed) : draft.embed.fields.length;
-          if (position === undefined || (data.formAction === 'add-field' && !addEmbedField(draft.embed, position))) return;
+        case 'add-field': {
+          const position = draft.embed.fields.length;
+          if (!addEmbedField(draft.embed, position)) return;
           persist();
           render();
           $('[data-template-field="' + position + '"][data-template-prop=name]')?.focus();

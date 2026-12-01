@@ -86,7 +86,7 @@ test('posts mapped answers and an uploaded image as one Discord embed', async ()
   const form = sent[0].request.body;
   const message = JSON.parse(form.get('payload_json'));
   assert.equal(message.embeds[0].title, 'Ficha de Ari');
-  assert.deepEqual(message.embeds[0].fields, [{ name: 'Classe', value: 'Barda', inline: false }]);
+  assert.deepEqual(message.embeds[0].fields, [{ name: 'Classe', value: 'Barda' }]);
   assert.deepEqual(message.embeds[0].image, { url: 'attachment://resposta-0.png' });
   assert.deepEqual(message.allowed_mentions, { parse: [] });
   assert.deepEqual(new Uint8Array(await form.get('files[0]').arrayBuffer()), png);

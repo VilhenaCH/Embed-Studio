@@ -1,5 +1,5 @@
-import { clamp, cropAspects, cropRect, outputSize } from './crop-math.js?v=2.7.0';
-import { FILE_LIMIT, imageFormat } from './images.js?v=2.7.0';
+import { clamp, cropAspects, cropRect, outputSize } from './crop-math.js?v=2.8.0';
+import { FILE_LIMIT, imageFormat } from './images.js?v=2.8.0';
 
 function makeCanvas(width, height) {
   const canvas = document.createElement('canvas');
@@ -10,7 +10,7 @@ function makeCanvas(width, height) {
 
 function cropGifInWorker(file, rect, { side, byteLimit, onProgress, signal }) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./crop-worker.js?v=2.7.0', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('./crop-worker.js?v=2.8.0', import.meta.url), { type: 'module' });
     function finish(error, result) {
       worker.terminate();
       signal.removeEventListener('abort', abort);
@@ -34,7 +34,7 @@ async function cropMedia(file, img, rect, options) {
   const { type, ext } = await imageFormat(file);
   if (ext === 'gif') {
     if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') return cropGifInWorker(file, rect, options);
-    const { cropGif } = await import('./gif-crop.js?v=2.7.0');
+    const { cropGif } = await import('./gif-crop.js?v=2.8.0');
     return cropGif(file, rect, { ...options, makeCanvas, yieldFrame: () => new Promise(requestAnimationFrame) });
   }
   if (ext === 'webp') {

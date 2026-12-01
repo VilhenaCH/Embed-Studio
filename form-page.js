@@ -1,6 +1,6 @@
-import { IMAGE_ACCEPT, imageFormat } from './images.js?v=2.7.0';
-import { MAX_PHOTO, QUESTION_LIMITS } from './forms-core.js?v=2.7.0';
-import { openCropEditor } from './crop-editor.js?v=2.7.0';
+import { IMAGE_ACCEPT, imageFormat } from './images.js?v=2.8.0';
+import { MAX_PHOTO, QUESTION_LIMITS } from './forms-core.js?v=2.8.0';
+import { openCropEditor } from './crop-editor.js?v=2.8.0';
 
 const endpoint = '/api' + location.pathname;
 const $ = selector => document.querySelector(selector);

@@ -1,28 +1,11 @@
-import { IMAGE_PROPERTIES, imageValue, isAttachment } from './images.js?v=2.7.0';
-import { rpgModels } from './rpg-models.js?v=2.7.0';
+import { IMAGE_PROPERTIES, imageValue, isAttachment } from './images.js?v=2.8.0';
+import { rpgModels } from './rpg-models.js?v=2.8.0';
 export const blankEmbed = () => ({title:'',description:'',url:'',color:'#5865f2',author:{name:'',url:'',icon_url:''},footer:{text:'',icon_url:''},image:{url:''},thumbnail:{url:''},fields:[],timestamp:''});
-export const EMBED_COLUMNS = 3;
-
-export function addEmbedField(embed, position, { inline = false, joinPrevious = false } = {}) {
+export function addEmbedField(embed, position) {
   if (embed.fields.length >= 25) return;
-  const previous = embed.fields[position - 1];
-  if (inline && joinPrevious && previous) previous.inline = true;
-  const field = { name: '', value: '', inline };
+  const field = { name: '', value: '' };
   embed.fields.splice(position, 0, field);
   return field;
-}
-
-export function addColumnRow(embed) {
-  const { fields } = embed;
-  if (fields.length + EMBED_COLUMNS > 25) return;
-  let start = fields.length;
-  while (fields[start - 1]?.inline) start -= 1;
-  // Insert before a trailing incomplete row so the new fields occupy the same row.
-  const position = fields.length - (fields.length - start) % EMBED_COLUMNS;
-  for (let offset = 0; offset < EMBED_COLUMNS; offset += 1) {
-    addEmbedField(embed, position + offset, { inline: true });
-  }
-  return position;
 }
 
 function restoreDraftBase(raw){
@@ -31,14 +14,14 @@ function restoreDraftBase(raw){
  return {username:str(raw.username),avatar_url:str(raw.avatar_url),content:str(raw.content),embeds:raw.embeds.slice(0,10).map(e=>{
   const b=blankEmbed();for(const key of ['title','description','url','timestamp','color'])if(typeof e?.[key]==='string')b[key]=e[key];
   for(const key of ['author','footer','image','thumbnail'])for(const sub of Object.keys(b[key]))b[key][sub]=str(e?.[key]?.[sub]);
-  b.fields=Array.isArray(e?.fields)?e.fields.slice(0,25).map(f=>({name:str(f?.name),value:str(f?.value),inline:!!f?.inline})):[];return b;
+  b.fields=Array.isArray(e?.fields)?e.fields.slice(0,25).map(f=>({name:str(f?.name),value:str(f?.value)})):[];return b;
  })};
 }
 export const templates = [
- {name:'Boas-vindas',icon:'✦',color:'#5865f2',desc:'Uma boa primeira impressão.',title:'Seu lugar na comunidade. ✨',body:'Que bom ter você por aqui!\n\nEste é um espaço para **trocar ideias, fazer conexões e construir juntos**. Fique à vontade para chegar e participar.',fields:[{name:'📌 Comece por aqui',value:'Leia as regras e conheça os canais.',inline:true},{name:'💬 Diga um oi',value:'Apresente-se para a comunidade.',inline:true},{name:'Precisa de uma mão?',value:'Nossa equipe está por perto. Procure um moderador!',inline:false}]},
- {name:'Comunicado',icon:'◈',color:'#e69a38',desc:'Novidades que merecem destaque.',title:'Tem novidade por aqui! 📣',body:'Uma atualização importante para nossa comunidade.\n\n**O que mudou?**\nConte aqui a novidade e como ela impacta os membros.',fields:[{name:'Quando começa?',value:'Insira a data e o horário.',inline:true},{name:'Saiba mais',value:'Inclua os próximos passos.',inline:true}]},
+ {name:'Boas-vindas',icon:'✦',color:'#5865f2',desc:'Uma boa primeira impressão.',title:'Seu lugar na comunidade. ✨',body:'Que bom ter você por aqui!\n\nEste é um espaço para **trocar ideias, fazer conexões e construir juntos**. Fique à vontade para chegar e participar.',fields:[{name:'📌 Comece por aqui',value:'Leia as regras e conheça os canais.'},{name:'💬 Diga um oi',value:'Apresente-se para a comunidade.'},{name:'Precisa de uma mão?',value:'Nossa equipe está por perto. Procure um moderador!'}]},
+ {name:'Comunicado',icon:'◈',color:'#e69a38',desc:'Novidades que merecem destaque.',title:'Tem novidade por aqui! 📣',body:'Uma atualização importante para nossa comunidade.\n\n**O que mudou?**\nConte aqui a novidade e como ela impacta os membros.',fields:[{name:'Quando começa?',value:'Insira a data e o horário.'},{name:'Saiba mais',value:'Inclua os próximos passos.'}]},
  {name:'Regras',icon:'☷',color:'#42a58c',desc:'Um espaço melhor para todos.',title:'Nosso combinado 🤝',body:'Uma comunidade boa se constrói com respeito.\nLeia as orientações antes de participar.',fields:[{name:'1. Respeite as pessoas',value:'Discorde das ideias com educação. Assédio e discriminação não são bem-vindos.'},{name:'2. Use o canal certo',value:'Mantenha os assuntos organizados e evite spam.'},{name:'3. Cuide da comunidade',value:'Se encontrar um problema, fale com a moderação.'}]},
- {name:'Evento',icon:'▣',color:'#a16ae8',desc:'Reúna a comunidade.',title:'Nosso próximo encontro 🎉',body:'Reserve um espaço na agenda e venha participar!\n\nConte aqui o que está preparado para o evento.',fields:[{name:'📅 Quando',value:'Defina a data e o fuso horário.',inline:true},{name:'📍 Onde',value:'Informe o canal do encontro.',inline:true}]},
+ {name:'Evento',icon:'▣',color:'#a16ae8',desc:'Reúna a comunidade.',title:'Nosso próximo encontro 🎉',body:'Reserve um espaço na agenda e venha participar!\n\nConte aqui o que está preparado para o evento.',fields:[{name:'📅 Quando',value:'Defina a data e o fuso horário.'},{name:'📍 Onde',value:'Informe o canal do encontro.'}]},
  {name:'Atualização',icon:'↗',color:'#389cce',desc:'Tudo o que acaba de chegar.',title:'O que há de novo 🚀',body:'Mais uma atualização chegou. Confira as mudanças:',fields:[{name:'Novidades',value:'• Descreva os novos recursos.'},{name:'Melhorias',value:'• Conte o que ficou melhor.'},{name:'Correções',value:'• Liste os problemas resolvidos.'}]},
  {name:'Em branco',icon:'+',color:'#8991a9',desc:'Sua ideia, do começo.',title:'',body:'',fields:[]}, ...rpgModels
 ];
@@ -59,7 +42,7 @@ function payloadBase(message) {
       if (embed[key].url) output[key] = { url: embed[key].url };
     }
     if (embed.fields.length) {
-      output.fields = embed.fields.map(({ name, value, inline }) => ({ name, value, inline: Boolean(inline) }));
+      output.fields = embed.fields.map(({ name, value }) => ({ name, value }));
     }
     return output;
   }).filter(embed => Object.keys(embed).length > 1);
@@ -117,7 +100,7 @@ function validateBase(message) {
   if (!(body.content || '').trim() && !body.embeds.length && !body.components?.length) errors.push('Adicione um texto ou conteúdo ao embed.');
   return { errors: [...new Set(errors)], total };
 }
-function importPayloadBase(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('O JSON deve ser um objeto de mensagem.');const str=x=>typeof x==='string'?x:'';const embeds=raw.embeds??[];if(!Array.isArray(embeds)||embeds.length>10)throw Error('Use um array com até 10 embeds.');const m={username:str(raw.username),avatar_url:str(raw.avatar_url),content:str(raw.content),embeds:embeds.map(e=>{if(!e||typeof e!=='object')throw Error('Embed inválido.');const b=blankEmbed();for(const k of ['title','description','url','timestamp'])b[k]=str(e[k]);if(e.color!==undefined){if(!Number.isInteger(e.color)||e.color<0||e.color>16777215)throw Error('A cor deve ser um número entre 0 e 16777215.');b.color='#'+e.color.toString(16).padStart(6,'0');}for(const k of ['author','footer','image','thumbnail'])for(const key of Object.keys(b[k]))b[k][key]=str(e[k]?.[key]);if(e.fields!==undefined&&!Array.isArray(e.fields))throw Error('Campos devem ser um array.');b.fields=(e.fields||[]).map(f=>({name:str(f?.name),value:str(f?.value),inline:!!f?.inline}));return b;})};if(!m.embeds.length)m.embeds=[blankEmbed()];const check=validate(m);if(check.errors.length)throw Error(check.errors[0]);return m;}
+function importPayloadBase(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('O JSON deve ser um objeto de mensagem.');const str=x=>typeof x==='string'?x:'';const embeds=raw.embeds??[];if(!Array.isArray(embeds)||embeds.length>10)throw Error('Use um array com até 10 embeds.');const m={username:str(raw.username),avatar_url:str(raw.avatar_url),content:str(raw.content),embeds:embeds.map(e=>{if(!e||typeof e!=='object')throw Error('Embed inválido.');const b=blankEmbed();for(const k of ['title','description','url','timestamp'])b[k]=str(e[k]);if(e.color!==undefined){if(!Number.isInteger(e.color)||e.color<0||e.color>16777215)throw Error('A cor deve ser um número entre 0 e 16777215.');b.color='#'+e.color.toString(16).padStart(6,'0');}for(const k of ['author','footer','image','thumbnail'])for(const key of Object.keys(b[k]))b[k][key]=str(e[k]?.[key]);if(e.fields!==undefined&&!Array.isArray(e.fields))throw Error('Campos devem ser um array.');b.fields=(e.fields||[]).map(f=>({name:str(f?.name),value:str(f?.value)}));return b;})};if(!m.embeds.length)m.embeds=[blankEmbed()];const check=validate(m);if(check.errors.length)throw Error(check.errors[0]);return m;}
 
 // Link buttons work with incoming webhooks without an application backend.
 export function restoreDraft(raw){

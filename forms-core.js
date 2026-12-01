@@ -1,4 +1,4 @@
-import { restoreDraft, validate, payload } from './core.js?v=2.7.0';
+import { restoreDraft, validate, payload } from './core.js?v=2.8.0';
 
 export const MAX_PHOTO = 8 * 1024 * 1024;
 export const MAX_QUESTIONS = 20;
@@ -25,12 +25,12 @@ export function renderAnswers(form, answers, photoURLs = {}) {
   embed.description = replace(embed.description);
   embed.author.name = replace(embed.author.name);
   embed.footer.text = replace(embed.footer.text);
-  embed.fields = embed.fields.map(field => ({ ...field, name: replace(field.name), value: replace(field.value) }));
+  embed.fields = embed.fields.map(({ name, value }) => ({ name: replace(name), value: replace(value) }));
   for (const question of form.questions) {
     if (question.type === 'image') {
       if (Object.hasOwn(photoURLs, question.key)) embed[question.slot].url = photoURLs[question.key];
     } else if (!used.has(question.key)) {
-      embed.fields.push({ name: question.label, value: answers[question.key] || '—', inline: false });
+      embed.fields.push({ name: question.label, value: answers[question.key] || '—' });
     }
   }
   const message = { username: '', avatar_url: '', content: '', embeds: [embed] };
