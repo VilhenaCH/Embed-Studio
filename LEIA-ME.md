@@ -1,4 +1,4 @@
-# Embed Studio 2.5
+# Embed Studio 2.6
 
 Editor de mensagens para Discord com modelos de RPG, prévia clicável, webhooks salvos e formulários compartilháveis com envio de fotos.
 
@@ -33,7 +33,9 @@ Passe o mouse sobre uma linha para ver as ações daquele ponto. **Adicionar col
 
 Desative **Mostrar ações** para ver a composição sem os espaços de edição. Essa opção só afeta a prévia.
 
-**Colunas no celular.** O Studio envia a opção **Mostrar lado a lado** para cada campo marcado. Em telas estreitas, o Discord pode empilhar esses campos. A prévia **Mobile** mostra esse caso. Para manter dois dados curtos no mesmo trecho de texto, coloque os dois em um só campo, por exemplo `**Local:** Mina Corvo · **Recompensa:** 100 PO`. [Campos de embed no Discord](https://docs.discord.com/developers/resources/message#embed-field-structure)
+Em **Campos** ou na **Prévia**, escolha **Adicionar linha de 3 colunas** e preencha o título e o texto de cada coluna. Para aproveitar campos existentes, abra **Opções da linha** no primeiro deles e escolha **Colocar este e os próximos 2 em colunas**. Você também pode marcar **Mostrar lado a lado** nos três campos consecutivos. A ficha de exemplo traz **Vínculo** em largura inteira e **Origem**, **Classe** e **Nível** em três campos lado a lado.
+
+O Studio envia cada coluna como um campo nativo. A prévia abre **Em colunas**. Selecione **Tela estreita** para ver como fica se o Discord empilhar os campos. Rascunhos do Studio da versão anterior mantêm os campos originais editáveis. Se você reabrir uma publicação que já foi enviada como bloco de texto, recrie as colunas a partir do rascunho original ou preencha os campos novamente. [Campos de embed do Discord](https://docs.discord.com/developers/resources/message#embed-field-structure)
 
 O botão **Enviar imagem ou GIF** aparece em todos os campos de mídia. Use-o no **avatar do remetente**, no **ícone do autor**, na **imagem principal**, na **miniatura** ou no **ícone do rodapé**. Todos também aceitam URL. PNG, JPG, GIF e WebP aparecem na prévia. O editor aceita até 10 MB por arquivo e 25 MB de anexos por mensagem, sujeitos aos limites do Discord.
 
@@ -59,7 +61,7 @@ Depois de um envio pelo Studio, o botão **Editar esta mensagem** abre a publica
 
 1. Abra **Formulários** e conecte-se usando a chave de administração do servidor.
 2. Use a ficha de personagem de exemplo ou escolha **Novo em branco**. Defina o título, o nome no link e as perguntas. É possível usar texto curto, texto longo e foto, com até 20 perguntas. Cada foto aceita até 8 MB e pode ocupar a imagem principal ou a miniatura do embed.
-3. Na seção **Modelo do embed de resposta**, escreva o embed de saída ou copie aquele selecionado no editor. Uma pergunta com chave `nome` preenche `{{nome}}` no título, na descrição, no nome do autor, no rodapé ou nos campos do embed. Respostas de texto que você deixar sem variável são incluídas como campos adicionais. Para qualquer imagem fixa do modelo, envie um arquivo ou informe uma URL. Se o jogador anexar uma foto para a mesma área, a foto substitui a imagem fixa naquela resposta.
+3. Na seção **Modelo do embed de resposta**, escreva o embed de saída ou copie aquele selecionado no editor. Uma pergunta com chave `nome` preenche `{{nome}}` no título, na descrição, no nome do autor, no rodapé ou nos campos do embed. Use **Adicionar linha de 3 colunas** e coloque uma variável no valor de cada campo para mostrar as três respostas lado a lado. Respostas de texto que você deixar sem variável são incluídas como campos adicionais. Para qualquer imagem fixa do modelo, envie um arquivo ou informe uma URL. Se o jogador anexar uma foto para a mesma área, a foto substitui a imagem fixa naquela resposta.
 4. Escolha o webhook que receberá as respostas e clique em **Publicar formulário**. Copie o link ou clique em **Adicionar botão à mensagem** para usar o link numa publicação do Discord.
 5. O jogador abre o link, preenche o modal no site e envia. O servidor usa o webhook para publicar o embed com as respostas e as fotos. Edite o formulário em **Formulários publicados** para manter o mesmo link ou despublique para desativá-lo.
 

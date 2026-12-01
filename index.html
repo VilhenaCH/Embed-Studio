@@ -10,9 +10,9 @@
   <title>Embed Studio — Editor para Discord</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=2.5.0">
-  <script type="module" src="./pwa.js?v=2.5.0"></script>
-  <script type="module" src="./app.js?v=2.5.0"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.7.0">
+  <script type="module" src="./pwa.js?v=2.7.0"></script>
+  <script type="module" src="./app.js?v=2.7.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
@@ -79,8 +79,8 @@
                 <div class="discord-toolbar"><span class="channel-hash">#</span><strong id="preview-channel">prévia</strong></div>
                 <div class="discord-body"><div id="message-preview"></div></div>
               </div>
-              <div class="preview-controls"><span>Visualizar em</span><div class="segmented" role="group" aria-label="Largura da prévia"><button class="active" data-preview-size="desktop" aria-pressed="true" aria-label="Prévia desktop"><span data-icon="monitor"></span></button><button data-preview-size="mobile" aria-pressed="false" aria-label="Prévia mobile"><span data-icon="smartphone"></span></button></div><span class="preview-disclaimer">Prévia aproximada do Discord</span></div>
-              <p id="preview-inline-note" class="preview-inline-note" hidden>No Discord, os campos lado a lado podem aparecer um abaixo do outro em telas estreitas.</p>
+              <div class="preview-controls"><div class="segmented" role="group" aria-label="Modo da prévia"><button class="active" data-preview-size="desktop" aria-pressed="true">Em colunas</button><button data-preview-size="mobile" aria-pressed="false">Tela estreita</button></div><span class="preview-disclaimer">Prévia aproximada do Discord</span></div>
+              <p id="preview-inline-note" class="preview-inline-note" hidden>O Discord pode empilhar as colunas em telas estreitas.</p>
               <div class="validation-card" id="validation-card" role="status"></div>
             </div>
           </aside>

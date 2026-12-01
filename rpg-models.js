@@ -17,9 +17,10 @@ export const rpgModels = [
     author: 'Arquivo de personagens', title: 'Iara Vento-Cinzento',
     body: '*“Eu conserto o que já disseram que era impossível.”*\n\nCartógrafa da costa e colecionadora de mapas que discordam entre si.',
     fields: [
-      { name: 'Origem', value: 'Porto da Maré', inline: true },
-      { name: 'Classe', value: 'Artífice · nível 3', inline: true },
       { name: 'Vínculo', value: 'Deve um favor à vigia do farol.' },
+      { name: 'Origem', value: 'Porto da Maré', inline: true },
+      { name: 'Classe', value: 'Artífice', inline: true },
+      { name: 'Nível', value: '**3**', inline: true },
     ],
     footer: 'Exemplo · ficha de personagem',
   },

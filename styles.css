@@ -196,18 +196,22 @@ textarea { resize: vertical; line-height: 1.55; }
 .embed-footer { margin-top: 11px; color: var(--muted); }
 .embed-time { color: var(--muted); }
 .embed-link { color: #d4a9fb; text-decoration: underline; }
-.embed-fields { display: grid; gap: 8px; margin-top: 12px; }
+.embed-fields { display: grid; clear: both; gap: 8px; margin-top: 12px; }
 .embed-field-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .embed-field-row[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .embed-field-row[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .preview-frame.mobile .embed-field-row { grid-template-columns: minmax(0, 1fr); }
 .preview-inline-note { color: var(--amber); font-size: 11px; margin-bottom: 10px; }
+.preview-column-options { clear: both; margin-top: 8px; }
+.hide-preview-actions .preview-column-options { display: none; }
+.embed-code-block { margin: 0 0 3px; max-width: 100%; overflow-x: auto; padding: 8px; background: #1b1324; border-radius: 3px; color: var(--text); font: 11px/1.55 var(--mono); white-space: pre; overflow-wrap: normal; }
+.embed-code-block code { color: inherit; font: inherit; }
 .embed-field { min-width: 0; font-size: 11px; }
 .embed-field-name { font-weight: 700; color: var(--text); }
 .embed-empty { font-size: 11px; color: var(--muted); }
 .embed-thumbnail-target { float: right; margin: 0 0 8px 8px; }
 .embed-thumbnail { width: 66px; height: 66px; object-fit: cover; border-radius: 3px; }
-.embed-image-target { margin-top: 12px; }
+.embed-image-target { clear: both; margin-top: 12px; }
 .embed-image { max-height: 300px; object-fit: contain; display: block; border-radius: 3px; }
 .embed-icon { width: 19px; height: 19px; border-radius: 50%; object-fit: cover; display: block; }
 .preview-target { position: relative; cursor: pointer; border-radius: 2px; }
@@ -265,6 +269,7 @@ textarea { resize: vertical; line-height: 1.55; }
 .preview-field-empty { margin-top: 9px; }
 .preview-thumbnail-zone { float: right; display: grid; justify-items: end; gap: 3px; margin: 0 0 7px 7px; }
 .preview-inline-zone .preview-zone-trigger { min-height: 21px; font-size: 9px; }
+.preview-field-empty, .preview-image-zone { clear: both; }
 .preview-image-zone { margin-top: 12px; }
 .preview-image-zone img { margin-bottom: 5px; }
 .preview-image-empty > .preview-zone-tools { width: 100%; }

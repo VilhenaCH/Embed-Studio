@@ -1,4 +1,4 @@
-import { restoreDraft, validate, payload } from './core.js?v=2.5.0';
+import { restoreDraft, validate, payload } from './core.js?v=2.7.0';
 
 export const MAX_PHOTO = 8 * 1024 * 1024;
 export const MAX_QUESTIONS = 20;

@@ -1,4 +1,4 @@
-import { cropGif } from './gif-crop.js?v=2.5.0';
+import { cropGif } from './gif-crop.js?v=2.7.0';
 
 self.onmessage = async event => {
   const { file, rect, side, byteLimit } = event.data;

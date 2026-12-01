@@ -1,6 +1,7 @@
-import { IMAGE_PROPERTIES, imageValue, isAttachment } from './images.js?v=2.5.0';
-import { rpgModels } from './rpg-models.js?v=2.5.0';
+import { IMAGE_PROPERTIES, imageValue, isAttachment } from './images.js?v=2.7.0';
+import { rpgModels } from './rpg-models.js?v=2.7.0';
 export const blankEmbed = () => ({title:'',description:'',url:'',color:'#5865f2',author:{name:'',url:'',icon_url:''},footer:{text:'',icon_url:''},image:{url:''},thumbnail:{url:''},fields:[],timestamp:''});
+export const EMBED_COLUMNS = 3;
 
 export function addEmbedField(embed, position, { inline = false, joinPrevious = false } = {}) {
   if (embed.fields.length >= 25) return;
@@ -9,6 +10,19 @@ export function addEmbedField(embed, position, { inline = false, joinPrevious = 
   const field = { name: '', value: '', inline };
   embed.fields.splice(position, 0, field);
   return field;
+}
+
+export function addColumnRow(embed) {
+  const { fields } = embed;
+  if (fields.length + EMBED_COLUMNS > 25) return;
+  let start = fields.length;
+  while (fields[start - 1]?.inline) start -= 1;
+  // Insert before a trailing incomplete row so the new fields occupy the same row.
+  const position = fields.length - (fields.length - start) % EMBED_COLUMNS;
+  for (let offset = 0; offset < EMBED_COLUMNS; offset += 1) {
+    addEmbedField(embed, position + offset, { inline: true });
+  }
+  return position;
 }
 
 function restoreDraftBase(raw){
@@ -33,8 +47,76 @@ export const escapeHTML = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;'
 export function safeURL(s){try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
 export function markdown(s){let text=escapeHTML(s);text=text.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,label,url)=>{const decoded=url.replace(/&amp;/g,'&');return safeURL(decoded)?`<a href="${escapeHTML(decoded)}" target="_blank" rel="noopener noreferrer">${label}</a>`:label;});return text.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g,'<em>$1</em>').replace(/\n/g,'<br>');}
 export function webhookURL(value){try{const u=new URL(value.trim());if(u.protocol!=='https:'||!['discord.com','ptb.discord.com','canary.discord.com','discordapp.com'].includes(u.hostname)||u.port||u.username||u.password||!/^\/api\/(?:v\d+\/)?webhooks\/\d{16,22}\/[\w-]+\/?$/.test(u.pathname))return null;u.hash='';u.search='';u.pathname=u.pathname.replace(/\/$/,'');return u;}catch{return null;}}
-function payloadBase(m){const result={allowed_mentions:{parse:[]},embeds:m.embeds.map(e=>{const o={color:parseInt(e.color.slice(1),16)};for(const k of ['title','description','url','timestamp'])if(e[k])o[k]=e[k];if(e.author.name)o.author=Object.fromEntries(Object.entries(e.author).filter(([,v])=>v));if(e.footer.text)o.footer=Object.fromEntries(Object.entries(e.footer).filter(([,v])=>v));for(const k of ['image','thumbnail'])if(e[k].url)o[k]={url:e[k].url};if(e.fields.length)o.fields=e.fields.map(f=>({name:f.name,value:f.value,inline:!!f.inline}));return o;}).filter(e=>Object.keys(e).length>1)};for(const k of ['username','avatar_url','content'])if(m[k])result[k]=m[k];return result;}
-function validateBase(m){const errors=[];let total=0;const len=(v,max,label)=>{if(v.length>max)errors.push(`${label}: limite de ${max} caracteres.`);};len(m.content,2000,'Mensagem');len(m.username,80,'Remetente');if(m.avatar_url&&!safeURL(m.avatar_url)&&!isAttachment(m.avatar_url))errors.push('URL do avatar inválida.');if(m.embeds.length>10)errors.push('Use até 10 embeds.');m.embeds.forEach((e,i)=>{const p=`Embed ${i+1}`;for(const [v,max,label] of [[e.title,256,'título'],[e.description,4096,'descrição'],[e.author.name,256,'autor'],[e.footer.text,2048,'rodapé']]){len(v,max,`${p}, ${label}`);total+=v.trim().length;}if(!/^#[0-9a-f]{6}$/i.test(e.color))errors.push(`${p}: cor inválida.`);if(e.fields.length>25)errors.push(`${p}: use até 25 campos.`);e.fields.forEach(f=>{len(f.name,256,`${p}, nome do campo`);len(f.value,1024,`${p}, valor do campo`);total+=f.name.trim().length+f.value.trim().length;if(!f.name.trim()||!f.value.trim())errors.push(`${p}: preencha o nome e o texto de cada campo.`);});for(const url of [e.url,e.author.url])if(url&&!safeURL(url))errors.push(`${p}: use URLs completas com http:// ou https://.`);for(const url of Object.keys(IMAGE_PROPERTIES).map(slot=>imageValue(e,slot)))if(url&&!safeURL(url)&&!isAttachment(url))errors.push(`${p}: selecione uma imagem ou use uma URL http(s) válida.`);if(e.timestamp&&isNaN(Date.parse(e.timestamp)))errors.push(`${p}: data inválida.`);if((e.author.url||e.author.icon_url)&&!e.author.name)errors.push(`${p}: informe o nome do autor.`);if(e.footer.icon_url&&!e.footer.text)errors.push(`${p}: informe o texto do rodapé.`);});if(total>6000)errors.push('Os textos dos embeds ultrapassam 6000 caracteres no total.');const p=payload(m);if(!(p.content||'').trim()&&!p.embeds.length&&!p.components?.length)errors.push('Adicione um texto ou conteúdo ao embed.');return {errors:[...new Set(errors)],total};}
+function payloadBase(message) {
+  const embeds = message.embeds.map(embed => {
+    const output = { color: parseInt(embed.color.slice(1), 16) };
+    for (const key of ['title', 'description', 'url', 'timestamp']) {
+      if (embed[key]) output[key] = embed[key];
+    }
+    if (embed.author.name) output.author = Object.fromEntries(Object.entries(embed.author).filter(([, value]) => value));
+    if (embed.footer.text) output.footer = Object.fromEntries(Object.entries(embed.footer).filter(([, value]) => value));
+    for (const key of ['image', 'thumbnail']) {
+      if (embed[key].url) output[key] = { url: embed[key].url };
+    }
+    if (embed.fields.length) {
+      output.fields = embed.fields.map(({ name, value, inline }) => ({ name, value, inline: Boolean(inline) }));
+    }
+    return output;
+  }).filter(embed => Object.keys(embed).length > 1);
+  const result = { allowed_mentions: { parse: [] }, embeds };
+  for (const key of ['username', 'avatar_url', 'content']) {
+    if (message[key]) result[key] = message[key];
+  }
+  return result;
+}
+
+function validateBase(message) {
+  const errors = [];
+  let total = 0;
+  const length = (value, max, label) => {
+    if (value.length > max) errors.push(label + ': limite de ' + max + ' caracteres.');
+  };
+  length(message.content, 2000, 'Mensagem');
+  length(message.username, 80, 'Remetente');
+  if (message.avatar_url && !safeURL(message.avatar_url) && !isAttachment(message.avatar_url)) errors.push('URL do avatar inválida.');
+  if (message.embeds.length > 10) errors.push('Use até 10 embeds.');
+
+  for (const [index, embed] of message.embeds.entries()) {
+    const label = 'Embed ' + (index + 1);
+    const text = [
+      [embed.title, 256, 'título'],
+      [embed.description, 4096, 'descrição'],
+      [embed.author.name, 256, 'autor'],
+      [embed.footer.text, 2048, 'rodapé'],
+    ];
+    for (const [value, max, field] of text) {
+      length(value, max, label + ', ' + field);
+      total += value.trim().length;
+    }
+    if (!/^#[0-9a-f]{6}$/i.test(embed.color)) errors.push(label + ': cor inválida.');
+    if (embed.fields.length > 25) errors.push(label + ': use até 25 campos.');
+    for (const field of embed.fields) {
+      length(field.name, 256, label + ', nome do campo');
+      length(field.value, 1024, label + ', valor do campo');
+      if (!field.name.trim() || !field.value.trim()) errors.push(label + ': preencha o nome e o texto de cada campo.');
+      total += field.name.trim().length + field.value.trim().length;
+    }
+    for (const url of [embed.url, embed.author.url]) {
+      if (url && !safeURL(url)) errors.push(label + ': use URLs completas com http:// ou https://.');
+    }
+    for (const slot of Object.keys(IMAGE_PROPERTIES)) {
+      const url = imageValue(embed, slot);
+      if (url && !safeURL(url) && !isAttachment(url)) errors.push(label + ': selecione uma imagem ou use uma URL http(s) válida.');
+    }
+    if (embed.timestamp && Number.isNaN(Date.parse(embed.timestamp))) errors.push(label + ': data inválida.');
+    if ((embed.author.url || embed.author.icon_url) && !embed.author.name) errors.push(label + ': informe o nome do autor.');
+    if (embed.footer.icon_url && !embed.footer.text) errors.push(label + ': informe o texto do rodapé.');
+  }
+  if (total > 6000) errors.push('Os textos dos embeds ultrapassam 6000 caracteres no total.');
+  const body = payload(message);
+  if (!(body.content || '').trim() && !body.embeds.length && !body.components?.length) errors.push('Adicione um texto ou conteúdo ao embed.');
+  return { errors: [...new Set(errors)], total };
+}
 function importPayloadBase(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('O JSON deve ser um objeto de mensagem.');const str=x=>typeof x==='string'?x:'';const embeds=raw.embeds??[];if(!Array.isArray(embeds)||embeds.length>10)throw Error('Use um array com até 10 embeds.');const m={username:str(raw.username),avatar_url:str(raw.avatar_url),content:str(raw.content),embeds:embeds.map(e=>{if(!e||typeof e!=='object')throw Error('Embed inválido.');const b=blankEmbed();for(const k of ['title','description','url','timestamp'])b[k]=str(e[k]);if(e.color!==undefined){if(!Number.isInteger(e.color)||e.color<0||e.color>16777215)throw Error('A cor deve ser um número entre 0 e 16777215.');b.color='#'+e.color.toString(16).padStart(6,'0');}for(const k of ['author','footer','image','thumbnail'])for(const key of Object.keys(b[k]))b[k][key]=str(e[k]?.[key]);if(e.fields!==undefined&&!Array.isArray(e.fields))throw Error('Campos devem ser um array.');b.fields=(e.fields||[]).map(f=>({name:str(f?.name),value:str(f?.value),inline:!!f?.inline}));return b;})};if(!m.embeds.length)m.embeds=[blankEmbed()];const check=validate(m);if(check.errors.length)throw Error(check.errors[0]);return m;}
 
 // Link buttons work with incoming webhooks without an application backend.

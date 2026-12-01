@@ -1,6 +1,19 @@
-import { escapeHTML as esc, safeURL, markdown } from './core.js?v=2.5.0';
-import { localPreview } from './uploads.js?v=2.5.0';
-import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.5.0';
+import { EMBED_COLUMNS, escapeHTML as esc, safeURL, markdown } from './core.js?v=2.7.0';
+import { localPreview } from './uploads.js?v=2.7.0';
+import { attachmentName, isAttachment, STUDIO_FILENAME } from './images.js?v=2.7.0';
+
+export function previewFieldRows(fields) {
+  const rows = [];
+  for (const [position, field] of fields.entries()) {
+    const previous = rows.at(-1);
+    if (field.inline && previous?.inline && previous.end - previous.start < EMBED_COLUMNS) {
+      previous.end = position + 1;
+    } else {
+      rows.push({ start: position, end: position + 1, inline: Boolean(field.inline) });
+    }
+  }
+  return rows;
+}
 
 export function imageControl(slot, url) {
   return (isAttachment(url) ? '[data-image-upload="' : '[data-image-url="') + slot + '"]';
@@ -19,7 +32,16 @@ export function previewImage(url, className, alt) {
 }
 
 export function previewMarkdown(value) {
-  return markdown(value).replace(/<a\b[^>]*>(.*?)<\/a>/gs, '<span class="embed-link">$1</span>');
+  const plain = text => markdown(text).replace(/<a\b[^>]*>(.*?)<\/a>/gs, '<span class="embed-link">$1</span>');
+  const text = String(value ?? '');
+  let rendered = '';
+  let start = 0;
+  for (const match of text.matchAll(/(?:^|\n)\x60{3}[^\n\x60]*\n([\s\S]*?)\n\x60{3}(?=\n|$)/g)) {
+    rendered += plain(text.slice(start, match.index));
+    rendered += '<pre class="embed-code-block"><code>' + esc(match[1]) + '</code></pre>';
+    start = match.index + match[0].length;
+  }
+  return rendered + plain(text.slice(start));
 }
 
 function actionAttributes(data) {
@@ -51,22 +73,12 @@ export function previewMediaZone(slot, label, options) {
   ], options);
 }
 
-export function previewFieldRows(fields, columns) {
-  const rows = [];
-  for (const [position, field] of fields.entries()) {
-    const previous = rows.at(-1);
-    if (field.inline && previous?.inline && previous.end - previous.start < columns) {
-      previous.end = position + 1;
-    } else {
-      rows.push({ start: position, end: position + 1, inline: Boolean(field.inline) });
-    }
-  }
-  return rows;
-}
-
-function renderFieldRows(fields, columns, index, renderTarget) {
+function renderFieldRows(embed, index, renderTarget) {
+  const fields = embed.fields || [];
+  const columns = EMBED_COLUMNS;
+  const editable = index !== undefined;
   const canAdd = index !== undefined && fields.length < 25;
-  const rows = previewFieldRows(fields, columns);
+  const rows = previewFieldRows(fields);
   const actions = (position, columnLabel = 'Adicionar coluna', joinPrevious = false) => [
     { label: columnLabel, data: { field: 'inline', position, ...(joinPrevious ? { join: 'true' } : {}) } },
     { label: 'Adicionar texto em linha inteira', data: { field: 'block', position } },
@@ -83,16 +95,20 @@ function renderFieldRows(fields, columns, index, renderTarget) {
         renderTarget('texto do campo ' + (position + 1), selector + '[data-key="value"]', previewMarkdown(field.value || 'Texto do campo'), 'embed-field-value') + '</div>';
     }).join('');
     const row = '<div class="embed-field-row" data-columns="' + (end - start) + '">' + cells + '</div>';
-    if (!canAdd) return row;
+    if (!editable) return row;
     const previous = rows[rowIndex - 1];
     const occupied = previous?.inline ? (previous.end - previous.start) % columns : 0;
     const joinPrevious = !inline && occupied + 2 <= columns;
     let columnLabel = 'Adicionar coluna';
     if (!inline && !joinPrevious) columnLabel = 'Adicionar campo em colunas abaixo';
     else if (inline && end - start === columns) columnLabel = 'Nova linha de colunas';
-    return previewZone('row-' + start, 'Adicionar aqui', actions(end, columnLabel, joinPrevious), {
-      index, className: 'preview-field-zone', body: row, hint: 'Opções depois do campo ' + end,
-    });
+    const options = canAdd ? actions(end, columnLabel, joinPrevious) : [];
+    if (!occupied && end - start !== columns && start + columns <= fields.length) {
+      options.push({ label: 'Colocar este e os próximos 2 em colunas', data: { field: 'trio', position: start } });
+    }
+    return options.length ? previewZone('row-' + start, 'Opções da linha', options, {
+      index, className: 'preview-field-zone', body: row, hint: 'Opções da linha a partir do campo ' + (start + 1),
+    }) : row;
   });
   return '<div class="embed-fields">' + rendered.join('') + '</div>';
 }
@@ -129,7 +145,7 @@ export function renderEmbedPreview(embed, index) {
   const title = embed.title ? textTarget('título', 'title', linked(embed.title, embed.url), 'embed-title') : addText('Adicionar título', 'title');
   const description = embed.description ? textTarget('descrição', 'description', previewMarkdown(embed.description), 'embed-description')
     : addText('Adicionar descrição', 'description');
-  const fields = renderFieldRows(embed.fields || [], embed.thumbnail?.url ? 2 : 3, index, target);
+  const fields = renderFieldRows(embed, index, target);
   const footerIcon = previewImage(embed.footer?.icon_url, 'embed-icon', 'Ícone do rodapé');
   const time = embed.timestamp && !Number.isNaN(Date.parse(embed.timestamp))
     ? target('data e hora', '#timestamp-value', esc(new Date(embed.timestamp).toLocaleString('pt-BR')), 'embed-time')
@@ -143,7 +159,10 @@ export function renderEmbedPreview(embed, index) {
     '">' + footerImage + footerText + footerOptions + time + '</div>' : '';
   const empty = !title && !description && !author && !fields && !footer && !imagePanel && !thumbnailPanel;
   const colorEdit = editable ? target('cor do destaque', 'input[type="color"][data-embed="color"]', '', 'preview-color') : '';
+  const columnOptions = editable && (embed.fields?.length || 0) <= 25 - EMBED_COLUMNS
+    ? '<div class="preview-column-options">' + previewAddButton('Adicionar linha de 3 colunas', { field: 'columns' }, index) + '</div>'
+    : '';
   return '<article class="discord-embed' + (editable ? ' preview-editable' : '') + '" style="--embed-color:' + color + '">' +
-    colorEdit + thumbnailPanel + author + title + description + fields + imagePanel + footer +
+    colorEdit + thumbnailPanel + author + title + description + fields + columnOptions + imagePanel + footer +
     (empty ? '<div class="embed-empty">Embed vazio</div>' : '') + '</article>';
 }
